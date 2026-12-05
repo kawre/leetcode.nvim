@@ -1,4 +1,4 @@
----@module 'markup'
+---@module 'mochi'
 
 local config = require("leetcode.config")
 
@@ -114,7 +114,7 @@ function M.start(on_vimenter)
 		return false
 	end
 
-	-- Without markup.nvim nothing can be drawn: say what to do instead.
+	-- Without mochi.nvim nothing can be drawn: say what to do instead.
 	if not require("leetcode.deps").ensure() then
 		return false
 	end
@@ -153,7 +153,7 @@ function M.setup(cfg)
 	config.apply(cfg or {})
 
 	vim.api.nvim_create_user_command("Leet", function(opts)
-		-- Without markup.nvim nothing can be drawn: say what to do instead.
+		-- Without mochi.nvim nothing can be drawn: say what to do instead.
 		if require("leetcode.deps").ensure() then
 			require("leetcode.cmd").start_with_cmd(opts)
 		end

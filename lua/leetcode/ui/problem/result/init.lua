@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local Runtime = require("leetcode.ui.problem.result.runtime")
 local SubmissionError = require("leetcode.ui.problem.result.submission-error")
 local LimitExceed = require("leetcode.ui.problem.result.limit-exceeded")

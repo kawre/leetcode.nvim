@@ -1,4 +1,4 @@
---- Pickers for problems, languages and open problems, built on markup's own, so
+--- Pickers for problems, languages and open problems, built on mochi's own, so
 --- no picker plugin is needed.
 
 local config = require("leetcode.config")
@@ -32,7 +32,7 @@ function P.filter(problems, opts)
 end
 
 ---@param problem leet.cache.problem
----@return markup.picker.item
+---@return mochi.picker.item
 local function problem_item(problem)
 	local status = config.icons.hl.status[problem.status]
 	local locked = problem.paid_only and not config.auth.is_premium
@@ -64,7 +64,7 @@ end
 ---@param problems leet.cache.problem[]
 ---@param opts? table<string, string[]>
 function P.question(problems, opts)
-	Markup.picker({
+	Mochi.picker({
 		click = "double",
 		title = t("Select a Question"),
 		width = 100,
@@ -96,7 +96,7 @@ function P.language(problem, cb)
 		end
 	end
 
-	Markup.picker({
+	Mochi.picker({
 		click = "double",
 		title = t("Available Languages"),
 		width = 50,
@@ -142,7 +142,7 @@ function P.tabs()
 		}
 	end, tabs)
 
-	Markup.picker({
+	Mochi.picker({
 		click = "double",
 		title = t("Select a Question"),
 		width = 80,

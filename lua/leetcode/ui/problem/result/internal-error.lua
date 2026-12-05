@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 
 return m.component(function()

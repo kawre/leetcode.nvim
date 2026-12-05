@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local ui = require("leetcode.ui.util")
 
@@ -11,7 +11,7 @@ local ICONS = {
 --- can be searched and copied.
 ---@param lines string[]
 local function fullscreen(lines)
-	local win = Markup.window({
+	local win = Mochi.window({
 		position = "float",
 		width = 0.8,
 		height = 0.8,
@@ -100,7 +100,7 @@ local Stdout = m.component(function(props)
 				m.inline({ "  f", style = "leetcode_key", snap = false }),
 			}),
 		}),
-		m.collapse(expanded, function()
+		m.motion.collapse(expanded, function()
 			return m.block({
 				padding = { 1, 0, 0, 2 },
 				vim.tbl_map(function(line)

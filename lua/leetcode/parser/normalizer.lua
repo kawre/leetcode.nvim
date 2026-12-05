@@ -3,7 +3,7 @@ local u = require("leetcode.parser.utils")
 local log = require("leetcode.logger")
 
 ---@class lc.Normalizer
-local Normalizer = Markup.object()
+local Normalizer = Mochi.object()
 
 function Normalizer:cleanup() --
 	self.text = self

@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local Result = require("leetcode.problem.console.result")
 local Testcase = require("leetcode.problem.console.testcase")
 local Runner = require("leetcode.problem.runner")
@@ -11,13 +11,13 @@ local HEIGHT = 0.35
 --- last run or submission came to.
 ---@class leet.problem.console
 ---@field problem leet.problem
----@field win markup.window
----@field view markup.view
+---@field win mochi.window
+---@field view mochi.view
 ---@field result leet.problem.console.result
 ---@field testcase leet.problem.console.testcase
----@field tab markup.reactive.signal "testcase"|"result"
----@field typing markup.reactive.signal integer? the parameter being typed
-local M = Markup.object()
+---@field tab mochi.reactive.signal "testcase"|"result"
+---@field typing mochi.reactive.signal integer? the parameter being typed
+local M = Mochi.object()
 
 ---@param problem leet.problem
 function M:new(problem)
@@ -25,7 +25,7 @@ function M:new(problem)
 	self.tab = m.signal("testcase")
 	self.typing = m.signal(nil)
 
-	self.win = Markup.window({
+	self.win = Mochi.window({
 		position = "bottom",
 		relative = "win",
 		win = problem.win,
@@ -39,7 +39,7 @@ function M:new(problem)
 	})
 	-- Like the description: the cursor shows, and stops on text as well as on
 	-- what can be pressed.
-	self.view = Markup.view(self.win, { snap = "text" })
+	self.view = Mochi.view(self.win, { snap = "text" })
 
 	self.testcase = Testcase(self)
 	self.result = Result(self)

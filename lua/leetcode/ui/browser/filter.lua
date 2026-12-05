@@ -71,7 +71,7 @@ function M.highlight(title, query)
 		if range[1] > at then
 			spans[#spans + 1] = { title:sub(at, range[1] - 1) }
 		end
-		spans[#spans + 1] = { title:sub(range[1], range[2]), "MarkupPickerMatch" }
+		spans[#spans + 1] = { title:sub(range[1], range[2]), "MochiPickerMatch" }
 		at = range[2] + 1
 	end
 	if at <= #title then

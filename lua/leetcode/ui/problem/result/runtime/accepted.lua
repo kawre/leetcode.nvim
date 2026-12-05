@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local kit = require("leetcode.ui.kit")
 
@@ -47,7 +47,8 @@ local Accepted = m.component(function(props)
 	local runtime_ms = item.display_runtime or vim.split(item.status_runtime, " ")[1] or "?"
 	local memory = item.status_memory:gsub("(%d+)%s*(%a+)", "%1 %2")
 
-	return m.vflex({
+	return m.flex({
+		direction = "column",
 		spacing = 1,
 		padding = { 0, 3 },
 		Metric({

@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local kit = require("leetcode.ui.kit")
 local statistics = require("leetcode.api.stats")
@@ -20,7 +20,7 @@ function M.fetch(done)
 			done()
 		end
 		if err then
-			return Markup.log.error(err)
+			return Mochi.log.error(err)
 		end
 		data(res)
 	end)
@@ -112,7 +112,8 @@ M.Solved = m.component(function(props)
 				end, "leetcode_muted"),
 			}),
 		}),
-		m.vflex({
+		m.flex({
+			direction = "column",
 			spacing = 1,
 			Row("Easy", 1, bar_width),
 			Row("Medium", 2, bar_width),

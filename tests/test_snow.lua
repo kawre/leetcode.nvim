@@ -48,8 +48,8 @@ T["snow"]["renders by default and animates with zero layouts"] = function()
 			_G.skipped = true
 			return
 		end
-		Markup.animate.enabled = true
-		Markup.animate.manual = true
+		Mochi.animate.enabled = true
+		Mochi.animate.manual = true
 		_G.cookie = { csrftoken = "x" }
 		menu = require("leetcode.ui.menu")
 		menu.win.buf = vim.api.nvim_get_current_buf()
@@ -59,21 +59,21 @@ T["snow"]["renders by default and animates with zero layouts"] = function()
 		reactive.flush()
 
 		before_marks = #vim.tbl_filter(function(mark)
-			return vim.startswith(mark[4].hl_group, "MarkupCanvas_")
+			return vim.startswith(mark[4].hl_group, "MochiCanvas_")
 		end, menu.view:highlights())
 
 		-- Let intro animations settle, then confirm snow redraws with zero layouts.
 		for _ = 1, 20 do
-			Markup.animate.tick(100)
+			Mochi.animate.tick(100)
 			reactive.flush()
 		end
 		before_text = table.concat(buffer_text(menu.win.buf), "\n")
-		Markup.animate.tick(250)
+		Mochi.animate.tick(250)
 		reactive.flush()
 		tick_layouts = menu.view.stats.layouts
 		after_text = table.concat(buffer_text(menu.win.buf), "\n")
 		after_marks = #vim.tbl_filter(function(mark)
-			return vim.startswith(mark[4].hl_group, "MarkupCanvas_")
+			return vim.startswith(mark[4].hl_group, "MochiCanvas_")
 		end, menu.view:highlights())
 		has_dashboard = contains(menu.win.buf, "leetcode.nvim")
 	]])
@@ -93,7 +93,7 @@ T["snow"]["draws flying reindeer across the canvas and retires them offscreen"] 
 			_G.skipped = true
 			return
 		end
-		local canvas = require("markup.view.canvas")
+		local canvas = require("mochi.view.canvas")
 		local snow = require("leetcode-plugins.menu_background.backgrounds.snow")
 		local ctx = canvas.context(40, 12)
 		local palette = snow.palette()
@@ -108,7 +108,7 @@ T["snow"]["draws flying reindeer across the canvas and retires them offscreen"] 
 		mid_alive = snow.draw_reindeer(ctx, herd, 2, palette)
 		has_antlers = table.concat(ctx.chars):find("\\Y/", 1, true) ~= nil
 		has_nose = false
-		local nose_id = require("markup.view.hl").id(palette.reindeer_nose)
+		local nose_id = require("mochi.view.hl").id(palette.reindeer_nose)
 		for _, id in ipairs(ctx.hls) do
 			if id == nose_id then
 				has_nose = true
@@ -131,8 +131,8 @@ T["snow"]["leaves snow unloaded when the background is disabled"] = function()
 	child.lua([[
 		local config = require("leetcode.config")
 		config.apply({ plugins = { menu_background = false } })
-		Markup.animate.enabled = true
-		Markup.animate.manual = true
+		Mochi.animate.enabled = true
+		Mochi.animate.manual = true
 		_G.cookie = { csrftoken = "x" }
 		menu = require("leetcode.ui.menu")
 		menu.win.buf = vim.api.nvim_get_current_buf()
@@ -142,7 +142,7 @@ T["snow"]["leaves snow unloaded when the background is disabled"] = function()
 		reactive.flush()
 
 		snow_marks = #vim.tbl_filter(function(mark)
-			return vim.startswith(mark[4].hl_group, "MarkupCanvas_")
+			return vim.startswith(mark[4].hl_group, "MochiCanvas_")
 		end, menu.view:highlights())
 	]])
 	eq(child.lua_get("snow_marks"), 0)

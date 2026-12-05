@@ -32,41 +32,41 @@ local function check()
 	return child.lua_get("deps.check()")
 end
 
-T["markup.nvim with its engine is ready"] = function()
+T["mochi.nvim with its engine is ready"] = function()
 	eq(check(), vim.NIL)
 	eq(child.lua_get("deps.ensure()"), true)
 end
 
-T["says how to get markup.nvim when it is not there"] = function()
-	child.lua([[without({ ["markup.config"] = true })]])
+T["says how to get mochi.nvim when it is not there"] = function()
+	child.lua([[without({ ["mochi.config"] = true })]])
 	local problem = check()
-	eq(problem:find("now needs markup.nvim", 1, true) ~= nil, true)
+	eq(problem:find("now needs mochi.nvim", 1, true) ~= nil, true)
 	eq(problem:find("v0.3.1", 1, true) ~= nil, true)
 end
 
-T["reports an older markup.nvim release"] = function()
-	child.lua([[require("markup.config").version = "0.6.0"]])
-	eq(check(), "leetcode.nvim requires markup.nvim >=0.8.0 (installed: 0.6.0).")
+T["reports an older mochi.nvim release"] = function()
+	child.lua([[require("mochi.config").version = "0.6.0"]])
+	eq(check(), "leetcode.nvim requires mochi.nvim >=0.10.0 (installed: 0.6.0).")
 end
 
-T["reports markup.nvim 0.7.1, which has no canvas"] = function()
-	child.lua([[require("markup.config").version = "0.7.1"]])
-	eq(check(), "leetcode.nvim requires markup.nvim >=0.8.0 (installed: 0.7.1).")
+T["reports 0.9.0, the last release before the rename"] = function()
+	child.lua([[require("mochi.config").version = "0.9.0"]])
+	eq(check(), "leetcode.nvim requires mochi.nvim >=0.10.0 (installed: 0.9.0).")
 end
 
-T["accepts later patch releases in the markup.nvim 0.8 series"] = function()
-	child.lua([[require("markup.config").version = "0.8.1"]])
+T["accepts later patch releases in the mochi.nvim 0.10 series"] = function()
+	child.lua([[require("mochi.config").version = "0.10.1"]])
 	eq(check(), vim.NIL)
 end
 
 T["says to build the engine when only it is missing"] = function()
-	child.lua([[without({ ["markup.core"] = true })]])
+	child.lua([[without({ ["mochi.core"] = true })]])
 	eq(check():find("not its engine", 1, true) ~= nil, true)
 end
 
 T["tells once, and stops the command"] = function()
 	child.lua([[
-        without({ ["markup.config"] = true })
+        without({ ["mochi.config"] = true })
         told = 0
         vim.notify = function() told = told + 1 end
         first, second = deps.ensure(), deps.ensure()
@@ -74,10 +74,10 @@ T["tells once, and stops the command"] = function()
 	eq(child.lua_get("{ first, second, told }"), { false, false, 1 })
 end
 
-T["the tests run on a markup.nvim the plugin asks for"] = function()
+T["the tests run on a mochi.nvim the plugin asks for"] = function()
 	local makefile = table.concat(vim.fn.readfile("Makefile"), "\n")
-	local tested = assert(makefile:match("\nMARKUP_VERSION %?= v([%d%.]+)"))
-	local range = child.lua_get("deps.markup")
+	local tested = assert(makefile:match("\nMOCHI_VERSION %?= v([%d%.]+)"))
+	local range = child.lua_get("deps.mochi")
 	eq(dofile("lazy.lua")[1].version, range)
 	eq(vim.version.range(range):has(tested), true)
 end

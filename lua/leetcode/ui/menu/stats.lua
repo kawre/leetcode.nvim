@@ -3,7 +3,7 @@
 --- cursor stops on.
 
 local i18n = require("leetcode.i18n")
-local m = require("markup")
+local m = require("mochi")
 local kit = require("leetcode.ui.kit")
 local data = require("leetcode.ui.menu.data")
 local solved = require("leetcode.ui.menu.solved")
@@ -121,7 +121,8 @@ local function Skills(width, columns)
 
 	return kit.HoverCard({
 		width = width,
-		columns and m.flex({ justify = "between", items }) or m.vflex({ spacing = 1, items }),
+		columns and m.flex({ justify = "between", items })
+			or m.flex({ direction = "column", spacing = 1, items }),
 	})
 end
 
@@ -170,7 +171,7 @@ local function Languages(width)
 			for i, language in ipairs(vim.list_slice(sorted, 1, TOP_LANGUAGES)) do
 				rows[i] = Language(language, i, most, width - 28)
 			end
-			return m.vflex({ spacing = 1, rows })
+			return m.flex({ direction = "column", spacing = 1, rows })
 		end,
 	})
 end
@@ -185,7 +186,8 @@ return m.component(function(props)
 	end
 	Presses()
 
-	return m.vflex({
+	return m.flex({
+		direction = "column",
 		align = "center",
 		spacing = 1,
 		solved.Solved({ width = width }),

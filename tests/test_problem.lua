@@ -236,7 +236,7 @@ T["description"]["the band has its own color"] = function()
 	]])
 	eq(
 		child.lua_get("vim.api.nvim_get_hl(0, { name = 'leetcode_description_header' }).bg"),
-		child.lua_get("Markup.animate.mix(0x222233, 0xffffff, 0.06)")
+		child.lua_get("Mochi.animate.mix(0x222233, 0xffffff, 0.06)")
 	)
 end
 
@@ -291,7 +291,7 @@ T["description"]["sections sit on their own background"] = function()
 	-- Barely lighter than the panel, a float.
 	eq(
 		child.lua_get("vim.api.nvim_get_hl(0, { name = 'leetcode_section' }).bg"),
-		child.lua_get("Markup.animate.mix(0x181825, 0xcdd6f4, 0.035)")
+		child.lua_get("Mochi.animate.mix(0x181825, 0xcdd6f4, 0.035)")
 	)
 	eq(child.lua_get("rows[example_row] ~= nil"), true)
 	eq(child.lua_get("rows[intro_row] == nil"), true)
@@ -586,7 +586,7 @@ local function with_images(enabled)
 	run(([[
 		shown = {}
 		local next_id = 0
-		Markup.image.backend = {
+		Mochi.image.backend = {
 			set = function(data_or_id, opts)
 				if type(data_or_id) == "number" then shown[data_or_id] = opts; return data_or_id end
 				next_id = next_id + 1
@@ -863,8 +863,8 @@ end
 T["description"]["nested lists step in under their parent"] = function()
 	run([[
 		local html = require("leetcode.ui.problem.description.html")
-		local win = Markup.window({ position = "float", width = 40, height = 10, enter = false })
-		local view = Markup.view(win)
+		local win = Mochi.window({ position = "float", width = 40, height = 10, enter = false })
+		local view = Mochi.view(win)
 		view:render(m.block(html.parse("<ul><li>outer<ul><li>inner</li></ul></li></ul>")))
 		reactive.flush()
 		rows = buffer_text(win.buf)
@@ -2088,10 +2088,10 @@ T["real problems"] = function()
 
 			local ok, err = xpcall(function()
 				local html = require("leetcode.ui.problem.description.html")
-				local win = Markup.window({
+				local win = Mochi.window({
 					position = "float", width = description_width, height = 20, enter = false,
 				})
-				local view = Markup.view(win)
+				local view = Mochi.view(win)
 				view:render(m.block({ padding = { 1, 2 }, html.parse(content) }))
 				reactive.flush()
 

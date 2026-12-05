@@ -2,7 +2,7 @@
 --- starts closed, since all of it can give the solution away.
 
 local i18n = require("leetcode.i18n")
-local m = require("markup")
+local m = require("mochi")
 local kit = require("leetcode.ui.kit")
 local config = require("leetcode.config")
 local html = require("leetcode.ui.problem.description.html")
@@ -27,7 +27,7 @@ local function Hint(index, total, hint)
 			end, "leetcode_alt"),
 			m.inline(("%d/%d"):format(index, total), "leetcode_list"),
 		}),
-		m.collapse(open, function()
+		m.motion.collapse(open, function()
 			return m.block({ margin_bottom = index < total and 1 or 0, html.parse(hint) })
 		end),
 	})

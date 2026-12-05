@@ -45,7 +45,7 @@ end
 
 ---@return lc.highlights
 M.get = function()
-	local mix = Markup.animate.mix
+	local mix = Mochi.animate.mix
 	local bg = hl("Normal").bg or (vim.o.background == "light" and 0xffffff or 0x1e1e2e)
 	local fg = hl("Normal").fg or (vim.o.background == "light" and 0x1e1e2e or 0xcdd6f4)
 

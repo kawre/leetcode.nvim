@@ -2,7 +2,7 @@
 --- above the page. It never moves: only the page below it changes.
 
 local i18n = require("leetcode.i18n")
-local m = require("markup")
+local m = require("mochi")
 
 --- Pages named for the code rather than for reading.
 local TITLES = {
@@ -18,7 +18,8 @@ local TITLES = {
 
 ---@param props { width: fun(): integer }
 return m.component(function(props)
-	return m.vflex({
+	return m.flex({
+		direction = "column",
 		align = "center",
 		function()
 			local width = props.width()

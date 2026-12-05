@@ -5,12 +5,12 @@ function H.boot(child)
 	child.restart({ "-u", "tests/init.lua" })
 	child.o.lines, child.o.columns = 45, 120
 	child.lua([[
-		m = require("markup")
-		reactive = require("markup.reactive")
+		m = require("mochi")
+		reactive = require("mochi.reactive")
 
-		--- The highlights of a markup.nvim view that start between `first` and
+		--- The highlights of a mochi.nvim view that start between `first` and
 		--- `last`, as nvim_buf_get_extmarks with `details` lists them: 0, -1 or
-		--- { row, col }. markup.nvim draws them as each line is drawn rather
+		--- { row, col }. mochi.nvim draws them as each line is drawn rather
 		--- than keep them on the buffer, so `view:highlights()` has them.
 		function view_marks(view, first, last)
 			local function at(position, default)
@@ -27,7 +27,7 @@ function H.boot(child)
 				local start = { mark[2], mark[3] }
 				return not before(start, first) and not before(last, start)
 			end, view:highlights())
-			-- Each is on one row, which markup.nvim 0.7.1 leaves out.
+			-- Each is on one row, which markup.nvim 0.7.1 (now mochi.nvim) leaves out.
 			for _, mark in ipairs(marks) do
 				mark[4].end_row = mark[4].end_row or mark[2]
 			end

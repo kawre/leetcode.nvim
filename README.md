@@ -28,7 +28,7 @@ https://github.com/kawre/leetcode.nvim/assets/69250723/aee6584c-e099-4409-b114-1
 
 - [Picker](#picker)
 
-- [markup.nvim] >= 0.8.0
+- [mochi.nvim] >= 0.10.0
 
 - [tree-sitter-html] _**(optional, but highly recommended)**_
   used for formatting the question description.
@@ -47,7 +47,7 @@ https://github.com/kawre/leetcode.nvim/assets/69250723/aee6584c-e099-4409-b114-1
     build = ":TSUpdate html", -- if you have `nvim-treesitter` installed
     dependencies = {
         -- include a picker of your choice, see picker section for more details
-        { "kawre/markup.nvim", version = ">=0.8.0" },
+        { "kawre/mochi.nvim", version = ">=0.10.0" },
     },
     opts = {
         -- configuration goes here
@@ -538,13 +538,13 @@ plugins = {
 ```
 
 The snow background adds falling snow and occasional reindeer. It respects
-`ui.animations` and requires a markup.nvim version that provides `m.canvas`.
+`ui.animations` and requires a mochi.nvim version that provides `m.canvas`.
 Set `menu_background = false` to disable it. Setting it to
 `true` selects the default background, currently `"snow"`.
 
 New backgrounds live in `lua/leetcode-plugins/menu_background/backgrounds/`.
 Register each one by name in the plugin's `init.lua`. Its module exports a
-markup `component` that receives reactive `width` and `height` getters for
+mochi `component` that receives reactive `width` and `height` getters for
 the menu viewport.
 
 ## 🙌 Credits
@@ -560,7 +560,7 @@ the menu viewport.
 [leetcode.nvim]: https://github.com/kawre/leetcode.nvim
 [neovim]: https://github.com/neovim/neovim
 [nerd-font]: https://www.nerdfonts.com
-[markup.nvim]: https://github.com/kawre/markup.nvim
+[mochi.nvim]: https://github.com/kawre/mochi.nvim
 [nvim-treesitter]: https://github.com/nvim-treesitter/nvim-treesitter
 [nvim-web-devicons]: https://github.com/nvim-tree/nvim-web-devicons
 [telescope.nvim]: https://github.com/nvim-telescope/telescope.nvim

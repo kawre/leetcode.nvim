@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local UseTestcase = require("leetcode.ui.problem.result.use-testcase")
 local i18n = require("leetcode.i18n")
 local Stdout = require("leetcode.ui.problem.result.stdout")
@@ -50,7 +50,7 @@ local RuntimeError = m.component(function(props)
 		spacing = 1,
 		m.block({
 			style = "leetcode_error",
-			children = Markup.list(vim.split(item.full_runtime_error, "\n")):map(function(line)
+			children = Mochi.list(vim.split(item.full_runtime_error, "\n")):map(function(line)
 				return m.block(line)
 			end),
 		}),

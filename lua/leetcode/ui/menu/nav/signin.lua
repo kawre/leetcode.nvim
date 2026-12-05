@@ -1,7 +1,7 @@
 --- Before there is a user: one card that says how to sign in, lit as the only
 --- thing there is to do, and a way out.
 
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local kit = require("leetcode.ui.kit")
 local Frame = require("leetcode.ui.menu.dashboard.frame")

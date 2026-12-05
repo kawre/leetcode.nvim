@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local Field = require("leetcode.ui.problem.result.field")
 
@@ -8,7 +8,7 @@ local Input = m.component(function(props)
 
 	return Field({
 		label = props.title or i18n.input,
-		children = Markup.list(props.input):map(function(value, i)
+		children = Mochi.list(props.input):map(function(value, i)
 			local param = params[i]
 			return m.block({
 				param and m.inline({ param.name .. " = ", style = "leetcode_muted", snap = false }),

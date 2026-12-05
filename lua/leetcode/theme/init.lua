@@ -71,14 +71,14 @@ function Theme.load()
 
 	Theme.load_dynamic()
 
-	-- The picker comes from markup, which leaves its colors to whoever uses it.
+	-- The picker comes from mochi, which leaves its colors to whoever uses it.
 	for name, definition in pairs({
-		MarkupPickerMatch = { link = "leetcode_accent" },
-		MarkupPickerMarker = { link = "leetcode_accent" },
-		MarkupPickerPrompt = { link = "leetcode_accent" },
-		MarkupPickerSelected = { link = "leetcode_row_active" },
-		MarkupPickerCount = { link = "leetcode_muted" },
-		MarkupPickerEmpty = { link = "leetcode_muted" },
+		MochiPickerMatch = { link = "leetcode_accent" },
+		MochiPickerMarker = { link = "leetcode_accent" },
+		MochiPickerPrompt = { link = "leetcode_accent" },
+		MochiPickerSelected = { link = "leetcode_row_active" },
+		MochiPickerCount = { link = "leetcode_muted" },
+		MochiPickerEmpty = { link = "leetcode_muted" },
 	}) do
 		vim.api.nvim_set_hl(0, name, definition)
 	end

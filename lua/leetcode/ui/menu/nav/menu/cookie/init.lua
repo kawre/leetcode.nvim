@@ -1,6 +1,6 @@
 --- The account: who is signed in, and the session cookie that does it.
 
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local kit = require("leetcode.ui.kit")
 local Tile = require("leetcode.ui.menu.dashboard.tile")
@@ -19,7 +19,8 @@ return m.component(function(props)
 	local tile = math.floor((props.width - GAP) / 2)
 	local width = tile * 2 + GAP
 
-	return m.vflex({
+	return m.flex({
+		direction = "column",
 		width = width,
 		m.block({
 			-- The width of the box, padding included.

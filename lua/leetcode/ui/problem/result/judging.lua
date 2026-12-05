@@ -1,8 +1,8 @@
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local kit = require("leetcode.ui.kit")
 
-local animate = Markup.animate
+local animate = Mochi.animate
 
 local STEPS = { "step_queued", "step_judging", "step_result" }
 local STEP_OF = { PENDING = 1, STARTED = 2 }
@@ -13,7 +13,7 @@ local RUNNER = 10
 ---@param props { state: fun(): string?, submit: boolean, lang?: string }
 return m.component(function(props)
 	-- One loader for the whole run, rather than a new one at every step.
-	local names = require("markup.view.components").loader_names(kit.loaders)
+	local names = require("mochi.view.components").loader_names(kit.loaders)
 	local loader = names[math.random(#names)]
 
 	local position = m.signal(0)

@@ -2,7 +2,7 @@
 --- what Neovim can show. Other formats are converted with whatever is there,
 --- and a GIF into a PNG for each of its frames, which play in a loop.
 
-local m = require("markup")
+local m = require("mochi")
 local config = require("leetcode.config")
 
 ---@class leet.image
@@ -16,7 +16,7 @@ local GIF_SIGNATURE = "GIF8"
 --- Whether images can be shown at all: asked for, and Neovim can draw them.
 ---@return boolean
 function M.enabled()
-	return config.user.image_support and Markup.image.available() or false
+	return config.user.image_support and Mochi.image.available() or false
 end
 
 ---@return string
@@ -70,7 +70,7 @@ end
 
 --- The frames of a GIF split before, as `m.image` plays them.
 ---@param dir string
----@return markup.image.frame[]?
+---@return mochi.image.frame[]?
 local function read_frames(dir)
 	local delays = read(vim.fs.joinpath(dir, "delays"))
 	if not delays then
@@ -175,7 +175,7 @@ end
 
 --- The bytes of an image as a PNG, or the frames of a GIF, once they are there.
 ---@param url string
----@return fun(): (string|markup.image.frame[])?
+---@return fun(): (string|mochi.image.frame[])?
 function M.load(url)
 	if loading[url] then
 		return loading[url]

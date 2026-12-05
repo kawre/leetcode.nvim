@@ -2,7 +2,7 @@
 --- in the same tiles and rows as the dashboard.
 
 local i18n = require("leetcode.i18n")
-local m = require("markup")
+local m = require("mochi")
 local recent = require("leetcode.ui.menu.recent")
 local Tile = require("leetcode.ui.menu.dashboard.tile")
 local RecentRow = require("leetcode.ui.menu.dashboard.recent_row")
@@ -71,7 +71,7 @@ local function Recent(width)
 	return m.block({
 		width = width,
 		m.block({ padding = { 0, 1 }, margin_bottom = 1, m.inline(i18n.recent, "leetcode_muted") }),
-		#rows > 0 and m.vflex({ spacing = 1, children = rows })
+		#rows > 0 and m.flex({ direction = "column", spacing = 1, children = rows })
 			or m.block({ padding = { 0, 1 }, m.inline(i18n.recent_empty, "leetcode_muted") }),
 	})
 end
@@ -94,13 +94,15 @@ return m.component(function(props)
 
 	local all = tiles(tile)
 	local row_of_tiles = props.columns and m.flex({ spacing = GAP, children = all })
-		or m.vflex({
+		or m.flex({
+			direction = "column",
 			spacing = 1,
 			m.flex({ spacing = GAP, all[1], all[2] }),
 			m.flex({ spacing = GAP, all[3], all[4] }),
 		})
 
-	return m.vflex({
+	return m.flex({
+		direction = "column",
 		align = "center",
 		row_of_tiles,
 		m.block({ margin_top = 1, Echo(width) }),

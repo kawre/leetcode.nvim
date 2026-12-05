@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    # markup-nvim is where the markup.nvim redesign comes together, through
+    # markup-nvim is where the mochi.nvim redesign comes together, through
     # pull requests, before it goes to master.
     branches: [master, markup-nvim]
   pull_request:
@@ -159,7 +159,7 @@ jobs:
         with:
           neovim: true
           version: ${{ steps.version.outputs.neovim }}
-      # mini.test and the release of markup.nvim the Makefile names, with its
+      # mini.test and the release of mochi.nvim the Makefile names, with its
       # engine, again only when the Makefile changes.
       - uses: actions/cache@v4
         with:

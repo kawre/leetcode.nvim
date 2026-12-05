@@ -1,16 +1,16 @@
 -- Minimal setup for the UI tests. `make deps` gets what they need.
 --
--- markup.nvim comes from $MARKUP_PATH (the Makefile sets it to ../markup.nvim
--- when that is there), else deps/markup.nvim, a release cloned by the Makefile.
+-- mochi.nvim comes from $MOCHI_PATH (the Makefile sets it to ../mochi.nvim
+-- when that is there), else deps/mochi.nvim, a release cloned by the Makefile.
 local root = vim.fn.getcwd()
-local markup = vim.env.MARKUP_PATH ~= "" and vim.env.MARKUP_PATH or nil
-if not markup then
-	markup = vim.uv.fs_stat(root .. "/deps/markup.nvim") and root .. "/deps/markup.nvim"
-		or root .. "/../markup.nvim"
+local mochi = vim.env.MOCHI_PATH ~= "" and vim.env.MOCHI_PATH or nil
+if not mochi then
+	mochi = vim.uv.fs_stat(root .. "/deps/mochi.nvim") and root .. "/deps/mochi.nvim"
+		or root .. "/../mochi.nvim"
 end
 
 vim.opt.rtp:prepend(root)
-vim.opt.rtp:prepend(markup)
+vim.opt.rtp:prepend(mochi)
 vim.opt.rtp:append(vim.fn.stdpath("data") .. "/site")
 vim.opt.rtp:append(root .. "/deps/mini.test")
 -- The HTML parser `make deps` builds, so descriptions read the same as for

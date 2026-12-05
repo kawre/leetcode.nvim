@@ -1,7 +1,7 @@
 --- What the cursor is on in the dashboard. Only one thing at a time is lit, and
 --- the rest steps back, so that it shows from across the screen.
 
-local m = require("markup")
+local m = require("mochi")
 
 local M = {}
 

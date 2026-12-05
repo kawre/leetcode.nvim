@@ -3,13 +3,13 @@ local i18n = require("leetcode.i18n")
 
 ---@class leet.problem.runner
 ---@field question lc.ui.Question
-local M = Markup.singleton()
+local M = Mochi.singleton()
 M.running = false
 
 ---@param problem leet.problem
 function M.run(problem, submit)
 	if M.running then
-		return Markup.log.warn(i18n.runner_busy)
+		return Mochi.log.warn(i18n.runner_busy)
 	end
 
 	local function _run()
