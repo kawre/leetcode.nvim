@@ -1,5 +1,5 @@
-local m = require("markup")
-local reactive = require("markup.reactive")
+local m = require("mochi")
+local reactive = require("mochi.reactive")
 
 local api = vim.api
 
@@ -8,9 +8,9 @@ local api = vim.api
 --- edits them.
 ---@class leet.problem.console.testcase
 ---@field console leet.problem.console
----@field cases markup.reactive.signal string[][]
----@field selected markup.reactive.signal integer the case shown
-local M = Markup.object()
+---@field cases mochi.reactive.signal string[][]
+---@field selected mochi.reactive.signal integer the case shown
+local M = Mochi.object()
 
 ---@param console leet.problem.console
 function M:new(console)

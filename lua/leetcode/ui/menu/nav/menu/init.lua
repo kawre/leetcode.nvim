@@ -2,7 +2,7 @@
 --- plugin as tiles, and what was worked on lately. Wide, the cards and the
 --- tiles stand side by side; narrow, they stack.
 
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local kit = require("leetcode.ui.kit")
 local ProblemCard = require("leetcode.ui.menu.problem_card")

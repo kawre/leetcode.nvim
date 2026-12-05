@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local Case = require("leetcode.ui.problem.result.cases.case")
 local UseTestcase = require("leetcode.ui.problem.result.use-testcase")
 

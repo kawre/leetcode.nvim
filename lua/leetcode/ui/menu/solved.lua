@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local kit = require("leetcode.ui.kit")
 local statistics = require("leetcode.api.stats")
@@ -20,7 +20,7 @@ function M.fetch(done)
 			done()
 		end
 		if err then
-			return Markup.log.error(err)
+			return Mochi.log.error(err)
 		end
 		data(res)
 	end)

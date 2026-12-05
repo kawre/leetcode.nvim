@@ -8,7 +8,7 @@
 				"nvim-web-devicons",
 				"image.nvim",
 				"nvim-treesitter",
-				"markup.nvim"
+				"mochi.nvim"
 			]
 		}
 	},

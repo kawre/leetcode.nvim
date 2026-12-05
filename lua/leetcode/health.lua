@@ -12,15 +12,15 @@ function M.check()
 		vim.health.error("Neovim 0.11.0 or newer is needed", { "Update Neovim" })
 	end
 
-	vim.health.start("markup.nvim")
+	vim.health.start("mochi.nvim")
 	local problem = deps.check()
 	if problem then
 		vim.health.error(problem)
 	else
 		vim.health.ok(
-			("markup.nvim %s, with its engine (required range: %s)"):format(
-				require("markup.config").version,
-				deps.markup
+			("mochi.nvim %s, with its engine (required range: %s)"):format(
+				require("mochi.config").version,
+				deps.mochi
 			)
 		)
 	end

@@ -2,7 +2,7 @@
 --- in the same tiles and rows as the dashboard.
 
 local i18n = require("leetcode.i18n")
-local m = require("markup")
+local m = require("mochi")
 local recent = require("leetcode.ui.menu.recent")
 local Tile = require("leetcode.ui.menu.dashboard.tile")
 local RecentRow = require("leetcode.ui.menu.dashboard.recent_row")

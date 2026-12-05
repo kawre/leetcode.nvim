@@ -243,12 +243,11 @@ end
 T["coming back skips the intro and keeps the data"] = function()
 	open(true)
 	child.lua([[
-		Markup.animate.enabled = true
-		Markup.animate.manual = true
+		Mochi.animate.enabled = true
+		Mochi.animate.manual = true
 		fetches = streak_fetches
 	]])
-	local through =
-		"reactive.flush(); Markup.animate.tick(3000); reactive.flush(); reactive.flush()"
+	local through = "reactive.flush(); Mochi.animate.tick(3000); reactive.flush(); reactive.flush()"
 	child.type_keys("p")
 	child.lua(through)
 	child.type_keys("q")
@@ -257,8 +256,8 @@ T["coming back skips the intro and keeps the data"] = function()
 	eq(child.lua_get("streak_fetches"), child.lua_get("fetches"))
 
 	-- The row under the cursor may still fade in, but the intro takes far longer.
-	child.lua("Markup.animate.tick(200)")
-	eq(child.lua_get("Markup.animate.running()"), false)
+	child.lua("Mochi.animate.tick(200)")
+	eq(child.lua_get("Mochi.animate.running()"), false)
 end
 
 T["the cursor only stops on cards and tiles"] = function()
@@ -270,10 +269,10 @@ end
 
 T["the selected row stands in for the cursor"] = function()
 	open(true)
-	eq(child.lua_get("vim.o.guicursor:find('MarkupHiddenCursor', 1, true) ~= nil"), true)
+	eq(child.lua_get("vim.o.guicursor:find('MochiHiddenCursor', 1, true) ~= nil"), true)
 
 	child.cmd("tabnew")
-	eq(child.lua_get("vim.o.guicursor:find('MarkupHiddenCursor', 1, true)"), vim.NIL)
+	eq(child.lua_get("vim.o.guicursor:find('MochiHiddenCursor', 1, true)"), vim.NIL)
 end
 
 T["h and l move between tiles, one press each"] = function()
@@ -412,7 +411,7 @@ T["the band keeps its numbers when the window resizes"] = function()
 	child.type_keys("p")
 	child.lua("reactive.flush()")
 	-- Numbers that counted up again would stand at 0: the clock does not move.
-	child.lua("Markup.animate.enabled = true; Markup.animate.manual = true")
+	child.lua("Mochi.animate.enabled = true; Mochi.animate.manual = true")
 	local function resize(columns)
 		child.o.columns = columns
 		child.lua("vim.wait(100, function() reactive.flush(); return false end, 5)")
@@ -656,15 +655,15 @@ end
 T["problems"]["keep their keys while animations run"] = function()
 	open(true)
 	child.lua([[
-		Markup.animate.enabled = true
-		Markup.animate.manual = true
+		Mochi.animate.enabled = true
+		Mochi.animate.manual = true
 		browsed = false
 		require("leetcode.ui.browser").open = function() browsed = true end
 	]])
 	child.type_keys("p")
 	child.lua([[
 		reactive.flush()
-		Markup.animate.tick(3000)
+		Mochi.animate.tick(3000)
 		reactive.flush()
 		reactive.flush()
 	]])
@@ -680,8 +679,8 @@ T["problems"]["the band keeps its numbers when the browser opens and closes"] = 
 	-- A newly mounted counter would stay at zero while the clock is paused.
 	child.lua([[
 		browser = require("leetcode.ui.browser")
-		Markup.animate.enabled = true
-		Markup.animate.manual = true
+		Mochi.animate.enabled = true
+		Mochi.animate.manual = true
 	]])
 	child.type_keys("p")
 	child.lua("vim.wait(100, function() reactive.flush(); return menu.width() < 96 end, 5)")
@@ -911,7 +910,7 @@ T["statistics"]["a block lifts while the cursor is on it"] = function()
 			local row = vim.api.nvim_win_get_cursor(0)[1] - 1
 			for _, mark in ipairs(view_marks(menu.view, { row, 0 }, { row, -1 })) do
 				local group = mark[4].hl_group or ""
-				if group:find("MarkupAnimated", 1, true) then
+				if group:find("MochiAnimated", 1, true) then
 					return vim.api.nvim_get_hl(0, { name = group, link = false }).bg
 				end
 			end
@@ -926,8 +925,8 @@ end
 T["statistics"]["take the dashboard's place at once"] = function()
 	open(true)
 	child.lua([[
-		Markup.animate.enabled = true
-		Markup.animate.manual = true
+		Mochi.animate.enabled = true
+		Mochi.animate.manual = true
 	]])
 	local row = header_row()
 	child.type_keys("s")

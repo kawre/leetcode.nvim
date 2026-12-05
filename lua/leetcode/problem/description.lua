@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local config = require("leetcode.config")
 local html = require("leetcode.ui.problem.description.html")
@@ -7,10 +7,10 @@ local kit = require("leetcode.ui.kit")
 
 ---@class leet.problem.description
 ---@field problem leet.problem
----@field win markup.window
----@field view markup.view
+---@field win mochi.window
+---@field view mochi.view
 ---@overload fun(problem: leet.problem): leet.problem.description
-local M = Markup.object()
+local M = Mochi.object()
 
 --- `"40%"` to `0.4`, which is what windows expect.
 local function size(value)
@@ -27,7 +27,7 @@ function M:new(problem)
 	self.problem = problem
 	self.stats_visible = m.signal(opts.show_stats)
 
-	self.win = Markup.window({
+	self.win = Mochi.window({
 		win = problem.win,
 		relative = "win",
 		position = opts.position,
@@ -42,7 +42,7 @@ function M:new(problem)
 		end,
 	})
 
-	self.view = Markup.view(self.win, { snap = "text" })
+	self.view = Mochi.view(self.win, { snap = "text" })
 	self:bind_keys()
 	self:mount_header()
 	self.view:render(self:content())
@@ -51,8 +51,8 @@ function M:new(problem)
 	if self.win:valid() then
 		self.win:focus()
 	end
-	if config.user.image_support and not Markup.image.available() then
-		Markup.log.warn(
+	if config.user.image_support and not Mochi.image.available() then
+		Mochi.log.warn(
 			"`image_support` needs a Neovim with `vim.ui.img`, or image.nvim, links are shown instead"
 		)
 	end
@@ -61,7 +61,7 @@ end
 --- The header is a window of its own above the description, as tall as what it
 --- shows. It opens and closes with the description.
 function M:mount_header()
-	local win = Markup.window({
+	local win = Mochi.window({
 		relative = "win",
 		win = self.win.win,
 		position = "top",
@@ -85,12 +85,12 @@ function M:mount_header()
 		},
 	})
 
-	local view = Markup.view(win)
+	local view = Mochi.view(win)
 	self.header = { win = win, view = view }
 
 	view:on_commit(function()
 		if win:win_valid() then
-			local root = require("markup.view.protocol").ROOT
+			local root = require("mochi.view.protocol").ROOT
 			local height = view.engine:describe(root).outer_height or 1
 			vim.api.nvim_win_set_height(win.win, math.max(height, 1))
 		end
@@ -385,7 +385,7 @@ function M:reveal(name)
 	end
 
 	if not section then
-		return Markup.log.warn(i18n.no_hints)
+		return Mochi.log.warn(i18n.no_hints)
 	end
 
 	self:show()

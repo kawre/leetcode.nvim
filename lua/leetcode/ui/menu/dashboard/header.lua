@@ -2,7 +2,7 @@
 --- above the page. It never moves: only the page below it changes.
 
 local i18n = require("leetcode.i18n")
-local m = require("markup")
+local m = require("mochi")
 
 --- Pages named for the code rather than for reading.
 local TITLES = {

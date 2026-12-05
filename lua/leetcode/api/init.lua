@@ -67,7 +67,7 @@ end
 ---@return table, lc.err
 local function handle_res(out)
 	local res, err
-	Markup.log.debug(out)
+	Mochi.log.debug(out)
 
 	if out.exit ~= 0 then
 		err = {
@@ -187,7 +187,7 @@ function M.curl(method, params)
 			local res, err = handle_res(out)
 
 			if should_retry(err) then
-				Markup.log.debug("retry " .. tries)
+				Mochi.log.debug("retry " .. tries)
 				params_cpy.retry = tries - 1
 				M.curl(method, params_cpy)
 			else
@@ -199,7 +199,7 @@ function M.curl(method, params)
 		local res, err = handle_res(out)
 
 		if should_retry(err) then
-			Markup.log.debug("retry " .. tries)
+			Mochi.log.debug("retry " .. tries)
 			params_cpy.retry = tries - 1
 			return M.curl(method, params_cpy)
 		end

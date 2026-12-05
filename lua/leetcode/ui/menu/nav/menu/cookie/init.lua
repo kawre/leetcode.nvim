@@ -1,6 +1,6 @@
 --- The account: who is signed in, and the session cookie that does it.
 
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local kit = require("leetcode.ui.kit")
 local Tile = require("leetcode.ui.menu.dashboard.tile")

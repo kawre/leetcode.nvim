@@ -2,7 +2,7 @@
 --- its left edge, in a column of its padding, so nothing moves when it comes
 --- and goes.
 
-local m = require("markup")
+local m = require("mochi")
 
 ---@class leet.ui.menu.framed
 ---@field selected fun(): boolean

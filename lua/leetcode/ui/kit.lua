@@ -1,9 +1,9 @@
 --- The pieces every screen is built from, so they all speak the same language.
 
 local i18n = require("leetcode.i18n")
-local m = require("markup")
+local m = require("mochi")
 
-local animate = Markup.animate
+local animate = Mochi.animate
 
 ---@class leet.ui.kit
 local M = {}
@@ -67,7 +67,7 @@ function M.HoverCard(props)
 	local Frame = require("leetcode.ui.menu.dashboard.frame")
 	local focus = m.animated(0, { duration = 110 })
 	local hovered = m.signal(false)
-	local tint = Markup.animate.tint(
+	local tint = Mochi.animate.tint(
 		{ bg = M.color("leetcode_surface", "bg") },
 		{ bg = M.color("leetcode_row_active", "bg") },
 		focus
@@ -113,7 +113,7 @@ function M.truncate(text, width)
 end
 
 --- The loaders leetcode.nvim draws from: Nerd Font icons, one cell wide.
----@type markup.view.loader_pick
+---@type mochi.view.loader_pick
 M.loaders = { nerd_font = true, width = 1 }
 
 --- A loader, drawn at random from `M.loaders`.

@@ -1,14 +1,14 @@
 --- A problem worth going to straight from the menu, on a card of its own.
 
 local i18n = require("leetcode.i18n")
-local m = require("markup")
+local m = require("mochi")
 local kit = require("leetcode.ui.kit")
 local config = require("leetcode.config")
 local ui = require("leetcode.ui.util")
 local focus = require("leetcode.ui.menu.dashboard.focus")
 local Frame = require("leetcode.ui.menu.dashboard.frame")
 
-local animate = Markup.animate
+local animate = Mochi.animate
 
 ---@class leet.ui.menu.problem_card
 ---@field label string what the problem is to the user

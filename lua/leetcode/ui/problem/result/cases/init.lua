@@ -1,4 +1,5 @@
-local m = require("markup")
+local m = require("mochi")
+local util = require("leetcode.util")
 local i18n = require("leetcode.i18n")
 local kit = require("leetcode.ui.kit")
 local Case = require("leetcode.ui.problem.result.cases.case")
@@ -20,7 +21,7 @@ local Cases = m.component(function(props)
 		end)
 	end
 
-	local cases = Markup.list(testcases):map(function(case, i)
+	local cases = util.map(testcases, function(case, i)
 		return Case({
 			input = case,
 			output = item.code_answer[i],
@@ -30,7 +31,7 @@ local Cases = m.component(function(props)
 		})
 	end)
 
-	local tabs = Markup.list(testcases):map(function(_, i)
+	local tabs = util.map(testcases, function(_, i)
 		local passed = compare:sub(i, i)
 		local failed = passed == "0"
 		local kind = failed and "error" or "ok"

@@ -1,4 +1,4 @@
----@module 'markup'
+---@module 'mochi'
 
 local config = require("leetcode.config")
 local Description = require("leetcode.problem.description")
@@ -9,7 +9,7 @@ local Console = require("leetcode.problem.console")
 ---@field console leet.problem.console
 ---@field description leet.problem.description
 ---@overload fun(problem: leet.cache.problem): leet.problem
-local M = Markup.object()
+local M = Mochi.object()
 
 ---@param cached leet.cache.problem
 ---@param problem leet.cache.problem
@@ -73,7 +73,7 @@ M.change_lang = vim.schedule_wrap(function(self, lang)
 	end)
 
 	if not ok then
-		Markup.log.error("Failed to change language\n" .. err)
+		Mochi.log.error("Failed to change language\n" .. err)
 		self.lang = old_lang
 		self.buf = old_buf
 	end
@@ -216,7 +216,7 @@ function M:inject_imports()
 			return false
 		end
 		if not vim.islist(tbl) then
-			Markup.log.error("Invalid imports format for language: " .. self.lang)
+			Mochi.log.error("Invalid imports format for language: " .. self.lang)
 			return false
 		end
 		return true
@@ -305,7 +305,7 @@ function M:editor_section_range(name, inclusive)
 			table.insert(missing, ("`%s`"):format(end_tag))
 		end
 
-		Markup.log.warn(table.concat(missing, " and ") .. " not found.")
+		Mochi.log.warn(table.concat(missing, " and ") .. " not found.")
 	end
 
 	res.is_valid_or_log = function()
@@ -389,7 +389,7 @@ end
 function M:reset_previous_code()
 	self:editor_reset_code()
 	vim.schedule(function()
-		Markup.log("Previous code found and reset. To undo, simply press `u` or use `:undo`.")
+		Mochi.log("Previous code found and reset. To undo, simply press `u` or use `:undo`.")
 	end)
 end
 

@@ -3,7 +3,7 @@
 --- cursor stops on.
 
 local i18n = require("leetcode.i18n")
-local m = require("markup")
+local m = require("mochi")
 local kit = require("leetcode.ui.kit")
 local data = require("leetcode.ui.menu.data")
 local solved = require("leetcode.ui.menu.solved")

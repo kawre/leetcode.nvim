@@ -132,12 +132,12 @@ T["confetti"] = new_set()
 
 T["confetti"]["cleans up after itself"] = function()
 	child.lua([[
-		Markup.animate.enabled = true
-		Markup.animate.manual = true
+		Mochi.animate.enabled = true
+		Mochi.animate.manual = true
 		before = #vim.api.nvim_list_wins()
 		require("leetcode.ui.confetti").burst()
 		during = #vim.api.nvim_list_wins()
-		Markup.animate.tick(5000)
+		Mochi.animate.tick(5000)
 		after = #vim.api.nvim_list_wins()
 	]])
 	eq(child.lua_get("during > before"), true)
@@ -146,8 +146,8 @@ end
 
 T["confetti"]["keeps the floats below it visible"] = function()
 	child.lua([[
-		Markup.animate.enabled = true
-		Markup.animate.manual = true
+		Mochi.animate.enabled = true
+		Mochi.animate.manual = true
 		require("leetcode.ui.confetti").burst()
 		wins = vim.tbl_filter(function(win)
 			return vim.api.nvim_win_get_config(win).zindex == 250
@@ -227,7 +227,7 @@ T["filter"]["splits a title around its matches"] = function()
 	child.lua("filter = require('leetcode.ui.browser.filter')")
 	eq(
 		child.lua_get("filter.highlight('Two Sum', 'sum')"),
-		{ { "Two " }, { "Sum", "MarkupPickerMatch" } }
+		{ { "Two " }, { "Sum", "MochiPickerMatch" } }
 	)
 	eq(child.lua_get("filter.highlight('Two Sum', 'zz')"), { { "Two Sum" } })
 end
@@ -242,8 +242,8 @@ local function open_browser(count, first_title)
 			local buf, ns = browser.filters.buf, browser.filters_view.ns
 			for _, mark in ipairs(view_marks(browser.filters_view, 0, -1)) do
 				local text = vim.api.nvim_buf_get_text(buf, mark[2], mark[3], mark[2], mark[4].end_col, {})[1]
-				if text:find("Search problems", 1, true) or (mark[4].hl_group or ""):find("MarkupAnimated") then
-					style = style or (mark[4].hl_group:find("MarkupAnimated") and mark[4].hl_group)
+				if text:find("Search problems", 1, true) or (mark[4].hl_group or ""):find("MochiAnimated") then
+					style = style or (mark[4].hl_group:find("MochiAnimated") and mark[4].hl_group)
 				end
 			end
 			return style
@@ -380,7 +380,7 @@ T["browser"]["highlights what the search matched"] = function()
 		matched = {}
 		local buf, ns = browser.list.buf, browser.list_view.ns
 		for _, mark in ipairs(view_marks(browser.list_view, 0, -1)) do
-			if mark[4].hl_group == "MarkupPickerMatch" then
+			if mark[4].hl_group == "MochiPickerMatch" then
 				matched[#matched + 1] = vim.api.nvim_buf_get_text(buf, mark[2], mark[3], mark[2], mark[4].end_col, {})[1]
 			end
 		end
@@ -491,7 +491,7 @@ T["browser"]["the field looks different while typing"] = function()
 end
 
 local function cursor_hidden()
-	return child.lua_get("vim.o.guicursor:find('MarkupHiddenCursor', 1, true) ~= nil")
+	return child.lua_get("vim.o.guicursor:find('MochiHiddenCursor', 1, true) ~= nil")
 end
 
 T["browser"]["the cursor only shows in the search"] = function()
@@ -539,7 +539,7 @@ T["browser"]["typing lights up the field and shows the count"] = function()
 	child.lua("vim.wait(20, function() reactive.flush(); return false end, 5)")
 	eq(filters_have("1 of 9"), true)
 	child.lua([[
-		Markup.animate.tick(500)
+		Mochi.animate.tick(500)
 		local name = browser_state_style()
 		focused = vim.api.nvim_get_hl(0, { name = name, link = false }).bg
 		wanted = vim.api.nvim_get_hl(0, { name = "leetcode_input_focus", link = false }).bg
@@ -638,15 +638,15 @@ end
 
 T["browser"]["opens at full width right away"] = function()
 	child.lua([[
-		Markup.animate.enabled = true
-		Markup.animate.manual = true
+		Mochi.animate.enabled = true
+		Mochi.animate.manual = true
 	]])
 	open_browser(5)
 	eq(
 		child.lua_get("vim.api.nvim_win_get_width(browser.list.win)"),
 		child.lua_get("math.floor(vim.o.columns * 0.5)")
 	)
-	eq(child.lua_get("Markup.animate.running()"), false)
+	eq(child.lua_get("Mochi.animate.running()"), false)
 end
 
 T["browser"]["closes and opens again"] = function()
@@ -772,7 +772,7 @@ T["clicks"]["leetcode presses on a double click everywhere"] = function()
 	open_browser(3)
 	child.lua([[
 		modes = {}
-		for view in pairs(Markup.views) do
+		for view in pairs(Mochi.views) do
 			for _, mode in pairs(view.clicks) do modes[#modes + 1] = mode end
 		end
 	]])

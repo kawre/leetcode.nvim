@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local cookie = require("leetcode.cache.cookie")
 local kit = require("leetcode.ui.kit")
@@ -27,7 +27,7 @@ local M = {
 	rows = 0,
 	rows_enter = true,
 	dashboards = 0,
-	win = Markup.window({
+	win = Mochi.window({
 		position = "current",
 		hijack = true,
 		show = false,
@@ -83,7 +83,7 @@ local function sign_in()
 	require("leetcode.api.auth").user(function(_, err)
 		if err then
 			M.set_page("signin")
-			Markup.log.error(err)
+			Mochi.log.error(err)
 		else
 			M.set_page("menu")
 		end
@@ -254,7 +254,7 @@ end)
 
 function M.render()
 	if not M.view then
-		M.view = Markup.view(M.win, { snap = true, hide_cursor = true })
+		M.view = Mochi.view(M.win, { snap = true, hide_cursor = true })
 		M.view:on_commit(function()
 			if not M.win:valid() then
 				return

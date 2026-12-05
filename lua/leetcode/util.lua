@@ -134,4 +134,17 @@ function M.section_tag(name, start)
 	return ("@leet %s %s"):format(name, start and "start" or "end")
 end
 
+--- Maps a list, giving the function each value and its index.
+---@generic T, U
+---@param list T[]
+---@param fn fun(value: T, i: integer): U
+---@return U[]
+function M.map(list, fn)
+	local out = {}
+	for i, v in ipairs(list) do
+		out[i] = fn(v, i)
+	end
+	return out
+end
+
 return M

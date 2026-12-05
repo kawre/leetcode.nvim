@@ -18,8 +18,8 @@ function M.menu_background(props)
 		return
 	end
 
-	local m = require("markup")
-	if m.canvas and Markup.animate.enabled then
+	local m = require("mochi")
+	if m.canvas and Mochi.animate.enabled then
 		return require(module).component(props)
 	end
 end

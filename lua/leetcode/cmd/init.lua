@@ -324,7 +324,7 @@ function cmd.open(cached, task)
 			return log.err(err)
 		end
 		if res.is_paid_only and not config.auth.is_premium then
-			return Markup.log.warn("Problem is for premium users only")
+			return Mochi.log.warn("Problem is for premium users only")
 		end
 		-- Opened meanwhile, such as from the picker.
 		local open = Leet.util.detect_duplicate_question(slug, config.lang)

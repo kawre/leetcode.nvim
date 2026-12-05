@@ -1,9 +1,9 @@
 .PHONY: deps test test_file format format_check coverage
 
 NVIM_TEST = nvim --headless --noplugin -u tests/init.lua
-# markup.nvim's release ships a prebuilt engine.
-MARKUP_VERSION ?= v0.8.0
-MARKUP = deps/markup.nvim
+# mochi.nvim's release ships a prebuilt engine.
+MOCHI_VERSION ?= v0.10.0
+MOCHI = deps/mochi.nvim
 ROCKS = .tests/rocks
 # How many test files run at once
 JOBS ?= $(shell nproc 2>/dev/null || echo 2)
@@ -20,20 +20,20 @@ PATCH_CHECK = $(DIFF_COVER) --compare-branch "$(COVERAGE_BASE)" --diff-range-not
 # The headers of LuaJIT, to build cluacov for it
 LUAJIT_INCDIR ?= /usr/include/luajit-2.1
 
-# A checkout of markup.nvim to test against: next to this repository when it
+# A checkout of mochi.nvim to test against: next to this repository when it
 # is there, as when working on both. Without one (as in CI), the release
-# MARKUP_VERSION is cloned into deps/.
-MARKUP_PATH ?= $(if $(wildcard ../markup.nvim/lua/markup),$(abspath ../markup.nvim),)
-export MARKUP_PATH
+# MOCHI_VERSION is cloned into deps/.
+MOCHI_PATH ?= $(if $(wildcard ../mochi.nvim/lua/mochi),$(abspath ../mochi.nvim),)
+export MOCHI_PATH
 
 # The HTML parser of tree-sitter, which problem descriptions are read with.
 # Neovim does not come with it; users get it from nvim-treesitter.
 HTML_PARSER_VERSION ?= v0.23.2
 HTML_PARSER = deps/parsers/parser/html.so
 
-# What the tests need: mini.test, markup.nvim with its engine, and the HTML
+# What the tests need: mini.test, mochi.nvim with its engine, and the HTML
 # parser.
-deps: deps/mini.test $(if $(MARKUP_PATH),,$(MARKUP)) $(HTML_PARSER)
+deps: deps/mini.test $(if $(MOCHI_PATH),,$(MOCHI)) $(HTML_PARSER)
 
 # Run the tests, every file at once on every core, with a progress bar
 test: deps
@@ -64,9 +64,9 @@ deps/mini.test:
 	@mkdir -p deps
 	git clone --quiet --filter=blob:none https://github.com/echasnovski/mini.test $@
 
-$(MARKUP):
+$(MOCHI):
 	@mkdir -p deps
-	git -c advice.detachedHead=false clone --quiet --filter=blob:none --branch $(MARKUP_VERSION) https://github.com/kawre/markup.nvim $@
+	git -c advice.detachedHead=false clone --quiet --filter=blob:none --branch $(MOCHI_VERSION) https://github.com/kawre/mochi.nvim $@
 	cd $@ && nvim -l build.lua
 
 $(HTML_PARSER):

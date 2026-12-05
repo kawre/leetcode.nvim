@@ -22,7 +22,7 @@ local T = new_set({
 				end
 
 				-- A loader that is the same every time, to look for.
-				require("markup.view.components").loader_names = function() return { "dots" } end
+				require("mochi.view.components").loader_names = function() return { "dots" } end
 
 				pending = {}
 				Leet.api.query = function(query, variables, opts)

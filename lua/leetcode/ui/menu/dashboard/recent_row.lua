@@ -2,7 +2,7 @@
 --- `detailed` on two, the second saying where it stands.
 
 local i18n = require("leetcode.i18n")
-local m = require("markup")
+local m = require("mochi")
 local kit = require("leetcode.ui.kit")
 local recent = require("leetcode.ui.menu.recent")
 local ui = require("leetcode.ui.util")

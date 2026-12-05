@@ -1,7 +1,7 @@
 --- A way into the plugin, on a tile of its own: its key, its name and a word on
 --- what it holds. The one under the cursor lights up, and the rest step back.
 
-local m = require("markup")
+local m = require("mochi")
 local kit = require("leetcode.ui.kit")
 local focus = require("leetcode.ui.menu.dashboard.focus")
 local Frame = require("leetcode.ui.menu.dashboard.frame")

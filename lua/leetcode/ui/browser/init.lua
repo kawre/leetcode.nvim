@@ -1,25 +1,25 @@
 --- Browses every problem from the menu, in a column beside it. Filters stay
 --- pinned in their own window, so they remain real buttons while the list scrolls.
 ---
---- The list is a `Markup.picker`, drawn into these windows: it moves, scrolls
+--- The list is a `Mochi.picker`, drawn into these windows: it moves, scrolls
 --- and searches as every picker does, counts and the mouse wheel included,
 --- with the filters, the rows and the search field of the browser's own.
 
 local i18n = require("leetcode.i18n")
-local m = require("markup")
-local reactive = require("markup.reactive")
+local m = require("mochi")
+local reactive = require("mochi.reactive")
 local kit = require("leetcode.ui.kit")
 local filter = require("leetcode.ui.browser.filter")
 local ui = require("leetcode.ui.util")
 
-local animate = Markup.animate
+local animate = Mochi.animate
 local api = vim.api
 
 local FILTERS_HEIGHT = 9
 local WIDTH = 0.5
 
 ---@class leet.ui.browser
----@field layout? markup.layout
+---@field layout? mochi.layout
 local M = {}
 
 local difficulties = {
@@ -430,7 +430,7 @@ function M.open(problems)
 		require("leetcode.cmd").open(problem, task)
 	end
 
-	M.picker = Markup.picker.new({
+	M.picker = Mochi.picker.new({
 		items = problems,
 		filter = state.match,
 		click = "double",
@@ -470,10 +470,10 @@ function M.open(problems)
 	end
 
 	local options = { show = false, minimal = true, wo = { winhighlight = "Normal:Normal" } }
-	M.filters = Markup.window(vim.tbl_extend("force", options, {}))
-	M.list = Markup.window(vim.tbl_extend("force", options, {}))
+	M.filters = Mochi.window(vim.tbl_extend("force", options, {}))
+	M.list = Mochi.window(vim.tbl_extend("force", options, {}))
 
-	M.layout = Markup.layout({
+	M.layout = Mochi.layout({
 		wins = { filters = M.filters, list = M.list },
 		show = false,
 		layout = {
@@ -511,7 +511,7 @@ function M.open(problems)
 	end, { buf = true })
 
 	-- The marked row shows where the selection is.
-	M.filters_view = Markup.view(M.filters, { snap = true, hide_cursor = true })
+	M.filters_view = Mochi.view(M.filters, { snap = true, hide_cursor = true })
 
 	local keys = {
 		f = state.toggle_free,

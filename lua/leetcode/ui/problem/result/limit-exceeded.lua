@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local Input = require("leetcode.ui.problem.result.input")
 local Stdout = require("leetcode.ui.problem.result.stdout")

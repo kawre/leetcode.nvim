@@ -1,6 +1,6 @@
 --- Gentle falling snow painted on a background canvas behind the menu.
 
-local m = require("markup")
+local m = require("mochi")
 
 local api = vim.api
 local floor, sin, max = math.floor, math.sin, math.max
@@ -50,7 +50,7 @@ local LAYERS = {
 
 --- Builds the plugin's palette from the active colorscheme.
 function M.palette()
-	local color, mix = Markup.animate.color, Markup.animate.mix
+	local color, mix = Mochi.animate.color, Mochi.animate.mix
 	local light = vim.o.background == "light"
 	local bg = color("Normal", "bg") or (light and 0xffffff or 0x1e1e2e)
 	local fg = color("Normal", "fg") or (light and 0x1e1e2e or 0xcdd6f4)
@@ -171,7 +171,7 @@ end
 
 --- Draws one galloping reindeer sprite at `(x, y)` without overwriting empty
 --- surrounding cells so snowflakes stay visible around it.
----@param ctx markup.canvas.context
+---@param ctx mochi.canvas.context
 ---@param x integer
 ---@param y integer
 ---@param dir 1|-1
@@ -209,7 +209,7 @@ end
 
 --- Draws an active reindeer herd and its sparkle trail, returning whether any
 --- reindeer is still on or approaching the canvas.
----@param ctx markup.canvas.context
+---@param ctx mochi.canvas.context
 ---@param herd table
 ---@param seconds number
 ---@param palette table<string, vim.api.keyset.highlight>
@@ -245,7 +245,7 @@ function M.draw_reindeer(ctx, herd, seconds, palette)
 end
 
 --- Draws every flake (and any passing reindeer) at `seconds` onto `ctx`.
----@param ctx markup.canvas.context
+---@param ctx mochi.canvas.context
 ---@param flakes table[]
 ---@param seconds number
 ---@param palette table<string, vim.api.keyset.highlight>
@@ -289,7 +289,7 @@ local Snow = m.component(function(props)
 	local state = { next_at = between(FIRST_FLYBY) }
 	local elapsed, last_t = 0, 0
 
-	Markup.animate.run({
+	Mochi.animate.run({
 		duration = 1000,
 		easing = "linear",
 		loop = true,

@@ -1,7 +1,7 @@
 --- What the dashboard shows. It lives here rather than in the cards, because the
 --- cards mount again whenever the dashboard changes shape.
 
-local m = require("markup")
+local m = require("mochi")
 
 ---@class leet.ui.menu.data
 local M = {
@@ -34,7 +34,7 @@ function M.load_details(done)
 	api.skills(function(res, err)
 		finish()
 		if err then
-			return Markup.log.error(err)
+			return Mochi.log.error(err)
 		end
 		M.skills(res)
 	end)
@@ -42,7 +42,7 @@ function M.load_details(done)
 	api.languages(function(res, err)
 		finish()
 		if err then
-			return Markup.log.error(err)
+			return Mochi.log.error(err)
 		end
 		M.languages(res ~= vim.NIL and res or {})
 	end)
@@ -56,7 +56,7 @@ function M.load(done)
 	api.streak(function(data, err)
 		finish()
 		if err then
-			return Markup.log.error(err)
+			return Mochi.log.error(err)
 		end
 		M.streak(data)
 	end)
@@ -64,7 +64,7 @@ function M.load(done)
 	api.calendar(function(data, err)
 		finish()
 		if err then
-			return Markup.log.error(err)
+			return Mochi.log.error(err)
 		end
 		M.calendar(data.calendar.submission_calendar)
 	end)
@@ -72,7 +72,7 @@ function M.load(done)
 	require("leetcode.api.problems").question_of_today(function(res, err)
 		finish()
 		if err then
-			return Markup.log.error(err)
+			return Mochi.log.error(err)
 		end
 
 		local ok, problem = pcall(function()

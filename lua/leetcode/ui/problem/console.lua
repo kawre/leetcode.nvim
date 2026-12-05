@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local kit = require("leetcode.ui.kit")
 
@@ -32,7 +32,7 @@ local function Chip(props)
 end
 
 --- A field holding the value of one parameter. Pressing it types over it.
----@param props { console: leet.problem.console, param: integer, hovered: markup.reactive.signal }
+---@param props { console: leet.problem.console, param: integer, hovered: mochi.reactive.signal }
 local function Field(props)
 	local testcase = props.console.testcase
 	local hovered = m.signal(false)

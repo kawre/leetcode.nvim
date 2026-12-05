@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 local i18n = require("leetcode.i18n")
 local Result = require("leetcode.ui.problem.result")
 local Judging = require("leetcode.ui.problem.result.judging")
@@ -9,10 +9,10 @@ local RequestError = require("leetcode.ui.problem.result.request-error")
 --- what it decided. The console draws it.
 ---@class leet.problem.console.result
 ---@field console leet.problem.console
----@field win markup.window the console's
----@field view markup.view the console's
+---@field win mochi.window the console's
+---@field view mochi.view the console's
 ---@overload fun(): leet.problem.console.result
-local M = Markup.object()
+local M = Mochi.object()
 
 ---@param console leet.problem.console
 function M:new(console)

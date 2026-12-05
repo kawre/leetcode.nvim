@@ -16,7 +16,7 @@ local config = {
 	storage = {}, ---@type { home: string, cache: string } absolute paths
 	theme = {}, ---@type lc.highlights
 	plugins = {},
-	menu_backgrounds = {}, ---@type (fun(props: leet.MenuBackgroundProps): markup.element?)[]
+	menu_backgrounds = {}, ---@type (fun(props: leet.MenuBackgroundProps): mochi.element?)[]
 
 	translator = false,
 
@@ -51,7 +51,7 @@ end
 function config.setup()
 	config.validate()
 
-	Markup.animate.enabled = config.user.ui.animations
+	Mochi.animate.enabled = config.user.ui.animations
 
 	-- deprecate `directory` config
 	if config.user.directory then

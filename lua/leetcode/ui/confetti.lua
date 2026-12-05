@@ -2,7 +2,7 @@
 --- a transparent float would hide the floats below it, because Neovim only
 --- blends against the default grid.
 
-local animate = Markup.animate
+local animate = Mochi.animate
 
 local api = vim.api
 

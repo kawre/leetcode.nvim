@@ -1,9 +1,9 @@
---- Renders LeetCode's problem HTML as markup elements.
+--- Renders LeetCode's problem HTML as mochi elements.
 ---
 --- Text only needs to be split into blocks here. Wrapping belongs to the blocks,
 --- so a resize never has to parse anything again.
 
-local m = require("markup")
+local m = require("mochi")
 local theme = require("leetcode.theme")
 local Normalizer = require("leetcode.parser.normalizer")
 local entities = require("leetcode.parser.utils")
@@ -544,7 +544,7 @@ local function plain(text)
 end
 
 ---@param text string html
----@return markup.element
+---@return mochi.element
 function M.parse(text)
 	local normalized = Normalizer:norm(text)
 

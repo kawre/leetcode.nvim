@@ -1,4 +1,4 @@
-local m = require("markup")
+local m = require("mochi")
 
 local Nav = m.component(function(props)
 	-- Rows only make an entrance on a new page, not when the dashboard reflows.

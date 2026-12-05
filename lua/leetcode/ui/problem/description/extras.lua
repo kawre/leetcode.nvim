@@ -2,7 +2,7 @@
 --- starts closed, since all of it can give the solution away.
 
 local i18n = require("leetcode.i18n")
-local m = require("markup")
+local m = require("mochi")
 local kit = require("leetcode.ui.kit")
 local config = require("leetcode.config")
 local html = require("leetcode.ui.problem.description.html")
