@@ -18,7 +18,8 @@ local TITLES = {
 
 ---@param props { width: fun(): integer }
 return m.component(function(props)
-	return m.vflex({
+	return m.flex({
+		direction = "column",
 		align = "center",
 		function()
 			local width = props.width()

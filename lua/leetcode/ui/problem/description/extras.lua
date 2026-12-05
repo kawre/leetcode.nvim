@@ -27,7 +27,7 @@ local function Hint(index, total, hint)
 			end, "leetcode_alt"),
 			m.inline(("%d/%d"):format(index, total), "leetcode_list"),
 		}),
-		m.collapse(open, function()
+		m.motion.collapse(open, function()
 			return m.block({ margin_bottom = index < total and 1 or 0, html.parse(hint) })
 		end),
 	})

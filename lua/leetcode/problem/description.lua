@@ -278,10 +278,12 @@ end
 function M:header_content()
 	local q = self.problem.problem
 
-	return m.vflex({
+	return m.flex({
+		direction = "column",
 		style = "leetcode_description_header",
 		self:meter(),
-		m.vflex({
+		m.flex({
+			direction = "column",
 			-- No padding below: the row below the split is the padding.
 			padding = { 0, 2 },
 			m.flex({
@@ -363,7 +365,8 @@ function M:content()
 
 	return m.block({
 		self:scroll_hint(),
-		m.vflex({
+		m.flex({
+			direction = "column",
 			padding = { 1, 2 },
 			spacing = 1,
 			m.block({

@@ -100,7 +100,7 @@ local Stdout = m.component(function(props)
 				m.inline({ "  f", style = "leetcode_key", snap = false }),
 			}),
 		}),
-		m.collapse(expanded, function()
+		m.motion.collapse(expanded, function()
 			return m.block({
 				padding = { 1, 0, 0, 2 },
 				vim.tbl_map(function(line)

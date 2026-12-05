@@ -112,7 +112,8 @@ M.Solved = m.component(function(props)
 				end, "leetcode_muted"),
 			}),
 		}),
-		m.vflex({
+		m.flex({
+			direction = "column",
 			spacing = 1,
 			Row("Easy", 1, bar_width),
 			Row("Medium", 2, bar_width),

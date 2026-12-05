@@ -19,7 +19,8 @@ return m.component(function(props)
 	local tile = math.floor((props.width - GAP) / 2)
 	local width = tile * 2 + GAP
 
-	return m.vflex({
+	return m.flex({
+		direction = "column",
 		width = width,
 		m.block({
 			-- The width of the box, padding included.

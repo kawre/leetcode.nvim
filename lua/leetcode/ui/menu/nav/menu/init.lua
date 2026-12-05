@@ -118,7 +118,7 @@ local function Recent(width, count)
 			margin_bottom = 1,
 			m.inline(i18n.recent, "leetcode_muted"),
 		}),
-		#rows > 0 and m.vflex({ children = rows })
+		#rows > 0 and m.flex({ direction = "column", children = rows })
 			or m.block({ padding = { 0, 1 }, m.inline(i18n.recent_empty, "leetcode_muted") }),
 	})
 end
@@ -147,7 +147,7 @@ return m.component(function(props)
 		local continue = Continue(half)
 		cards = m.flex({ spacing = GAP, continue, Today(continue and half or width) })
 	else
-		cards = m.vflex({ spacing = 1, Continue(width), Today(width) })
+		cards = m.flex({ direction = "column", spacing = 1, Continue(width), Today(width) })
 	end
 
 	local all = tiles(tile)
@@ -155,14 +155,16 @@ return m.component(function(props)
 	if props.columns then
 		row_of_tiles = m.flex({ spacing = GAP, children = all })
 	else
-		row_of_tiles = m.vflex({
+		row_of_tiles = m.flex({
+			direction = "column",
 			spacing = 1,
 			m.flex({ spacing = GAP, all[1], all[2] }),
 			m.flex({ spacing = GAP, all[3], all[4] }),
 		})
 	end
 
-	return m.vflex({
+	return m.flex({
+		direction = "column",
 		align = "center",
 		width = width,
 		cards,

@@ -154,7 +154,8 @@ end)
 local Gate = m.component(function()
 	M.dashboards = 0
 
-	return m.vflex({
+	return m.flex({
+		direction = "column",
 		align = "center",
 		margin_top = 2,
 		m.block({ width = LAUNCHER, Nav({ width = LAUNCHER }) }),
@@ -189,7 +190,8 @@ local App = m.component(function()
 	local function page_of(key)
 		if key == "menu.statistics" or key == "menu.problems" then
 			local Page = key == "menu.statistics" and Stats or Problems
-			return m.vflex({
+			return m.flex({
+				direction = "column",
 				align = "center",
 				function()
 					local width, columns = M.dashboard_width()
@@ -197,14 +199,15 @@ local App = m.component(function()
 				end,
 			})
 		end
-		return m.vflex({ align = "center", Home({ page = key }) })
+		return m.flex({ direction = "column", align = "center", Home({ page = key }) })
 	end
 
 	--- The band, as wide as the dashboard and just above it, where the eye
 	--- already is rather than along the top of a large window. It follows the
 	--- width rather than being made again for it, so its numbers count up once.
 	local function band()
-		return m.vflex({
+		return m.flex({
+			direction = "column",
 			align = "center",
 			margin_bottom = 1,
 			Band({
