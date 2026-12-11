@@ -28,7 +28,7 @@ return m.component(function(props)
 	local function press()
 		start(props.on_press)
 	end
-	m.use_key(props.lhs, press, { nowait = true })
+	m.use_key(props.lhs, press, { nowait = true, desc = props.detail })
 
 	local on_focus, selected, dimmed = focus.use({
 		id = "card." .. props.lhs,

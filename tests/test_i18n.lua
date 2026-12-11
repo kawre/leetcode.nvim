@@ -41,6 +41,7 @@ local SAMPLES = {
 	sign_in_missing = { "csrftoken" },
 	acceptance = { "52.1%", "2.3M" },
 	case = { 2 },
+	key_case = { 2 },
 	passed = { 3, 4 },
 	lines = { 2 },
 	more_lines = { 1 },

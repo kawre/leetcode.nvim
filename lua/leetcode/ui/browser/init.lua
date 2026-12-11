@@ -554,7 +554,7 @@ function M.open(problems)
 	M.picker:bind(M.filters.buf, "other")
 	M.filters:map("n", "<CR>", function()
 		M.filters_view:press()
-	end)
+	end, { desc = i18n.key_open })
 	M.picker:attach_list(M.list)
 	M.list_view = M.picker.view
 

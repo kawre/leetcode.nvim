@@ -31,7 +31,7 @@ local function fullscreen(lines)
 	for _, lhs in ipairs({ "q", "<Esc>" }) do
 		win:map("n", lhs, function()
 			win:close()
-		end)
+		end, { desc = i18n.key_close })
 	end
 	return win
 end
@@ -65,7 +65,7 @@ local Stdout = m.component(function(props)
 
 	m.use_key("f", function()
 		fullscreen(lines)
-	end)
+	end, { desc = i18n.key_full_output })
 
 	-- A long output would push everything else out of the console.
 	local limit = math.max(Leet.config.user.console.result.stdout_lines or 50, 1)

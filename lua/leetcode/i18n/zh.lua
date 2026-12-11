@@ -210,4 +210,26 @@ end
 M.opening_daily = "正在打开每日一题"
 M.drawing_random = "正在随机挑选题目"
 
+-- 每个按键的作用，用于窗口按 `?` 时显示的按键列表
+M.key_open = "打开光标所在项"
+M.key_back = "返回菜单"
+M.key_quit = "退出 leetcode.nvim"
+M.key_update = "更新统计"
+M.key_open_link = "打开光标下的链接"
+M.key_close = "关闭"
+M.key_case_add = "添加测试用例"
+M.key_case_remove = "删除此测试用例"
+M.key_case_reset = "重置测试用例"
+M.key_case_edit = "在字段中输入"
+M.key_next_tab = "下一个标签"
+M.key_prev_tab = "上一个标签"
+M.key_use_testcase = "将此输入作为测试用例运行"
+M.key_full_output = "显示全部输出"
+M.key_go_to_case = "跳到失败的测试用例"
+
+---@param n integer
+function M.key_case(n)
+	return ("测试用例 %d"):format(n)
+end
+
 return M

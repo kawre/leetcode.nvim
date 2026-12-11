@@ -171,7 +171,7 @@ local App = m.component(function()
 	local view = m.use_view()
 	m.use_key("<CR>", function()
 		view:press()
-	end)
+	end, { desc = i18n.key_open })
 
 	sign_in()
 

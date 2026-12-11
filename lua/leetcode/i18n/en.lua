@@ -233,4 +233,26 @@ end
 M.opening_daily = "Opening the daily challenge"
 M.drawing_random = "Picking a random problem"
 
+-- What each key does, for the list of keys a window shows on `?`
+M.key_open = "open what the cursor is on"
+M.key_back = "back to the menu"
+M.key_quit = "quit leetcode.nvim"
+M.key_update = "update the statistics"
+M.key_open_link = "open the link under the cursor"
+M.key_close = "close"
+M.key_case_add = "add a testcase"
+M.key_case_remove = "remove this testcase"
+M.key_case_reset = "reset the testcases"
+M.key_case_edit = "type into the field"
+M.key_next_tab = "next tab"
+M.key_prev_tab = "previous tab"
+M.key_use_testcase = "run this input as a testcase"
+M.key_full_output = "show the whole output"
+M.key_go_to_case = "go to the testcase that failed"
+
+---@param n integer
+function M.key_case(n)
+	return ("testcase %d"):format(n)
+end
+
 return M
