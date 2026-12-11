@@ -216,6 +216,25 @@ T["sign in"]["p signs in with the cookie in the clipboard"] = function()
 	eq(child.lua_get("sent"), "csrftoken=a; LEETCODE_SESSION=b")
 end
 
+T["the line below the tiles ends what does not fit in an ellipsis, and keeps its key"] = function()
+	child.o.columns = 80
+	open(true)
+	child.lua([[
+		require("leetcode.ui.menu.dashboard.focus").current({
+			id = "long",
+			title = "Maximum Number of Non-Overlapping Substrings With Equal Characters",
+			detail = "opens the problem you worked on last",
+		})
+		vim.wait(50, function() reactive.flush(); return false end, 5)
+		for _, line in ipairs(buffer_text(menu.win.buf)) do
+			if line:find("Maximum Number", 1, true) then echo = line end
+		end
+	]])
+	local line = child.lua_get("echo")
+	eq(line:find("…  <CR> open$") ~= nil, true)
+	eq(vim.api.nvim_strwidth(line) <= 80, true)
+end
+
 T["signed in shows the main page"] = function()
 	open(true)
 	eq(child.lua_get("menu.page()"), "menu")
