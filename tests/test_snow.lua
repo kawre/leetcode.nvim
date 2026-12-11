@@ -87,6 +87,95 @@ T["snow"]["renders by default and animates with zero layouts"] = function()
 	eq(child.lua_get("has_dashboard"), true)
 end
 
+T["snow"]["piles landed snow into a drift along the bottom"] = function()
+	child.lua([[
+		if not m.canvas then
+			_G.skipped = true
+			return
+		end
+		local canvas = require("mochi.view.canvas")
+		local snow = require("leetcode-plugins.menu_background.backgrounds.snow")
+		local drift = snow.drift_fit({}, 20, 30)
+		caps_ok = true
+		for col = 0, 19 do
+			if drift.caps[col] <= 0 or drift.caps[col] > 3 then
+				caps_ok = false
+			end
+		end
+
+		-- Snow slides off a steep column onto its lower neighbour.
+		drift.heights[5] = 1
+		snow.deposit(drift, 5, 0.3)
+		slid = drift.heights[5] == 1 and (drift.heights[4] > 0 or drift.heights[6] > 0)
+
+		-- No column grows past its ceiling.
+		for _ = 1, 500 do
+			snow.deposit(drift, 10, 0.3)
+		end
+		capped = true
+		for col = 0, 19 do
+			if drift.heights[col] > drift.caps[col] + 1e-9 then
+				capped = false
+			end
+		end
+
+		local ctx = canvas.context(20, 30)
+		snow.draw_drift(ctx, drift, snow.palette())
+		local bottom = table.concat(ctx.chars, "", 29 * 20 + 1, 30 * 20)
+		bottom_full = bottom:find("█", 1, true) ~= nil
+		top_empty = vim.trim(table.concat(ctx.chars, "", 1, 20)) == ""
+
+		-- Shrinking keeps the snow within the new ceilings.
+		snow.drift_fit(drift, 10, 10)
+		shrunk = drift.heights[15] == nil and drift.heights[0] <= drift.caps[0]
+	]])
+	if child.lua_get("_G.skipped == true") then
+		return
+	end
+	eq(child.lua_get("caps_ok"), true)
+	eq(child.lua_get("slid"), true)
+	eq(child.lua_get("capped"), true)
+	eq(child.lua_get("bottom_full"), true)
+	eq(child.lua_get("top_empty"), true)
+	eq(child.lua_get("shrunk"), true)
+end
+
+T["snow"]["flakes land on the drift and vanish until they wrap"] = function()
+	child.lua([[
+		if not m.canvas then
+			_G.skipped = true
+			return
+		end
+		local canvas = require("mochi.view.canvas")
+		local snow = require("leetcode-plugins.menu_background.backgrounds.snow")
+		local ctx = canvas.context(20, 10)
+		local flake = {
+			x = 5, y = 0, speed = 1, drift = 0, amp = 0, freq = 0, phase = 0,
+			glyph = "*", style = "snow_near", depth = 3,
+		}
+		local flakes = { flake }
+		for _ = 2, 12 do
+			flakes[#flakes + 1] = { x = 0, y = 0, speed = 0, drift = 0, amp = 0, freq = 0,
+				phase = 0, glyph = " ", style = "snow_far", depth = 1 }
+		end
+		state = { next_at = math.huge }
+		snow.draw(ctx, flakes, 9, snow.palette(), state)
+		landed = flake.landed == 0 and state.drift.heights[5] > 0
+		ctx:clear()
+		snow.draw(ctx, flakes, 9.5, snow.palette(), state)
+		hidden = table.concat(ctx.chars):find("*", 1, true) == nil
+		ctx:clear()
+		snow.draw(ctx, flakes, 10.5, snow.palette(), state)
+		back = table.concat(ctx.chars):find("*", 1, true) ~= nil
+	]])
+	if child.lua_get("_G.skipped == true") then
+		return
+	end
+	eq(child.lua_get("landed"), true)
+	eq(child.lua_get("hidden"), true)
+	eq(child.lua_get("back"), true)
+end
+
 T["snow"]["draws flying reindeer across the canvas and retires them offscreen"] = function()
 	child.lua([[
 		if not m.canvas then
