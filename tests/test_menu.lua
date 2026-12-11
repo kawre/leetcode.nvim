@@ -723,6 +723,51 @@ T["statistics"]["replace the dashboard"] = function()
 	eq(contains("progress and skills"), false)
 end
 
+T["statistics"]["solved stands by difficulty side by side, with its share"] = function()
+	open_stats()
+	child.lua([[
+		for _, line in ipairs(buffer_text(menu.win.buf)) do
+			if line:find("Easy", 1, true) and line:find("Hard", 1, true) then difficulties = line end
+		end
+	]])
+	local line = child.lua_get("difficulties")
+	eq(line:find("20/100  20%", 1, true) ~= nil, true)
+	eq(line:find("8/150  5%", 1, true) ~= nil, true)
+	eq(line:find("2/50  4%", 1, true) ~= nil, true)
+end
+
+T["statistics"]["solved stacks its difficulties in a narrow window"] = function()
+	child.o.columns = 80
+	open_stats()
+	eq(contains("20/100  20%"), true)
+	child.lua([[
+		for _, line in ipairs(buffer_text(menu.win.buf)) do
+			if line:find("Easy", 1, true) and line:find("Hard", 1, true) then together = true end
+		end
+	]])
+	eq(child.lua_get("together"), vim.NIL)
+end
+
+T["statistics"]["the heatmap says how its shades read"] = function()
+	open_stats()
+	eq(contains("less ■■■■■ more"), true)
+end
+
+T["statistics"]["leave room below the last card"] = function()
+	-- Shorter than the page, which then scrolls.
+	child.o.lines = 20
+	open_stats()
+	child.lua([[
+		local lines = buffer_text(menu.win.buf)
+		for i, line in ipairs(lines) do
+			if line:find("C++", 1, true) then cpp = i end
+		end
+		-- The card's own padding, then the room below it.
+		below = #lines - cpp
+	]])
+	eq(child.lua_get("below") >= 4, true)
+end
+
 T["statistics"]["show skills by level, most solved first"] = function()
 	open(true)
 	child.lua([[

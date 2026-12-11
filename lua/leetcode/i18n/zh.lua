@@ -90,6 +90,8 @@ M.solved_count = "已解答"
 M.submissions = "次提交"
 M.active_days = "天有提交"
 M.best_streak = "天最长连续"
+M.less = "少"
+M.more = "多"
 
 function M.skill(skill)
 	return SKILLS[skill] or skill

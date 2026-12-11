@@ -95,6 +95,8 @@ M.solved_count = "solved"
 M.submissions = "submissions"
 M.active_days = "active days"
 M.best_streak = "best streak"
+M.less = "less"
+M.more = "more"
 
 ---@param skill "fundamental"|"intermediate"|"advanced"
 function M.skill(skill)

@@ -190,7 +190,7 @@ return m.component(function(props)
 		direction = "column",
 		align = "center",
 		spacing = 1,
-		solved.Solved({ width = width }),
+		solved.Solved({ width = width, columns = props.columns }),
 		props.columns and Heatmap({ width = width }),
 		Skills(width, props.columns),
 		Languages(width),
