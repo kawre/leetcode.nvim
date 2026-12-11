@@ -38,6 +38,7 @@ local SAMPLES = {
 	difficulty = { "Easy" },
 	status = { "ac" },
 	of_total = { 3000 },
+	sign_in_missing = { "csrftoken" },
 	acceptance = { "52.1%", "2.3M" },
 	case = { 2 },
 	passed = { 3, 4 },

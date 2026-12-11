@@ -46,10 +46,20 @@ M.sign_out_tile = "forget it"
 M.cookie_detail = "paste a new session cookie"
 M.sign_out_detail = "forget this session and sign out"
 M.sign_in_card = "Sign in to LeetCode"
-M.sign_in_hint = "Paste the session cookie from your browser."
 M.sign_in_local = "It stays on this machine."
 M.sign_in = "Sign in"
 M.sign_in_desc = "paste your session cookie"
+M.sign_in_step_browser = "Sign in on LeetCode in your browser"
+M.sign_in_step_copy = "Copy the cookie of a request to LeetCode"
+M.sign_in_step_copy_hint = "DevTools › Network › any request › Headers › Cookie"
+M.sign_in_step_paste = "Paste it here"
+M.sign_in_submit = "↵ sign in"
+M.sign_in_paste = "paste from clipboard"
+
+---@param name string
+function M.sign_in_missing(name)
+	return ("The cookie has no %s"):format(name)
+end
 M.cookie = "Cookie"
 M.sign_out = "Sign out"
 

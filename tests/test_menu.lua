@@ -136,6 +136,86 @@ T["signed out shows the sign in page"] = function()
 	eq(contains("paste your session cookie"), true)
 end
 
+T["sign in"] = new_set()
+
+--- Opens the sign-in page with LeetCode answering `set` by calling `answer`.
+local function open_signin()
+	open(false)
+	child.lua([[
+		sent = nil
+		package.loaded["leetcode.cache.cookie"].set = function(value, cb)
+			sent = value
+			answer = cb
+		end
+	]])
+end
+
+local function settle()
+	child.lua("vim.wait(50, function() return false end, 5); reactive.flush()")
+end
+
+T["sign in"]["walks through getting the cookie"] = function()
+	open_signin()
+	eq(contains("Sign in on LeetCode in your browser"), true)
+	eq(contains("DevTools › Network › any request › Headers › Cookie"), true)
+	eq(contains("o leetcode.com"), true)
+	eq(contains("csrftoken=…; LEETCODE_SESSION=…"), true)
+end
+
+T["sign in"]["the cookie is typed into the card, hidden, and its parts light as they come"] = function()
+	open_signin()
+	child.type_keys("i", "csrftoken=abc; LEETCODE_SESSION=xyz")
+	settle()
+	eq(contains("abc"), false)
+	eq(contains("•••"), true)
+	eq(hl_of("csrftoken", "LEETCODE_SESSION"), "leetcode_strong")
+	eq(hl_of("LEETCODE_SESSION", "csrftoken"), "leetcode_strong")
+end
+
+T["sign in"]["a cookie without a part is not sent, and the card says which"] = function()
+	open_signin()
+	child.type_keys("i", "csrftoken=abc", "<CR>")
+	settle()
+	eq(child.lua_get("sent"), vim.NIL)
+	eq(contains("The cookie has no LEETCODE_SESSION"), true)
+end
+
+T["sign in"]["a failed sign in says why in the card"] = function()
+	open_signin()
+	child.type_keys("i", "csrftoken=abc; LEETCODE_SESSION=xyz", "<CR>")
+	settle()
+	eq(child.lua_get("sent"), "csrftoken=abc; LEETCODE_SESSION=xyz")
+	eq(contains("Signing in"), true)
+	child.lua([[answer("Invalid or expired session"); reactive.flush()]])
+	settle()
+	eq(child.lua_get("menu.page()"), "signin")
+	eq(contains("Invalid or expired session"), true)
+end
+
+T["sign in"]["a good cookie opens the dashboard"] = function()
+	open_signin()
+	child.type_keys("i", "csrftoken=abc; LEETCODE_SESSION=xyz", "<CR>")
+	settle()
+	child.lua([[Leet.auth({ name = "tester" }); answer(nil); reactive.flush()]])
+	settle()
+	eq(child.lua_get("menu.page()"), "menu")
+end
+
+T["sign in"]["p signs in with the cookie in the clipboard"] = function()
+	open_signin()
+	-- The clipboard as the browser leaves it, without touching the real one.
+	child.lua([[
+		local getreg = vim.fn.getreg
+		vim.fn.getreg = function(reg, ...)
+			if reg == "+" then return " csrftoken=a; LEETCODE_SESSION=b\n" end
+			return getreg(reg, ...)
+		end
+	]])
+	child.type_keys("p")
+	settle()
+	eq(child.lua_get("sent"), "csrftoken=a; LEETCODE_SESSION=b")
+end
+
 T["signed in shows the main page"] = function()
 	open(true)
 	eq(child.lua_get("menu.page()"), "menu")

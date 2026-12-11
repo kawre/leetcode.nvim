@@ -46,10 +46,20 @@ M.sign_out_tile = "忘记会话"
 M.cookie_detail = "粘贴新的会话 Cookie"
 M.sign_out_detail = "忘记此会话并退出"
 M.sign_in_card = "登录 LeetCode"
-M.sign_in_hint = "粘贴浏览器中的会话 Cookie。"
 M.sign_in_local = "它只保存在本机。"
 M.sign_in = "登录"
 M.sign_in_desc = "粘贴你的会话 Cookie"
+M.sign_in_step_browser = "在浏览器中登录 LeetCode"
+M.sign_in_step_copy = "复制发往 LeetCode 的请求的 Cookie"
+M.sign_in_step_copy_hint = "开发者工具 › 网络 › 任意请求 › 标头 › Cookie"
+M.sign_in_step_paste = "粘贴到这里"
+M.sign_in_submit = "↵ 登录"
+M.sign_in_paste = "从剪贴板粘贴"
+
+---@param name string
+function M.sign_in_missing(name)
+	return ("Cookie 中缺少 %s"):format(name)
+end
 M.cookie = "Cookie"
 M.sign_out = "退出登录"
 
