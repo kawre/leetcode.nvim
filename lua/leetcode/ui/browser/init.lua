@@ -15,9 +15,9 @@ local ui = require("leetcode.ui.util")
 local animate = Mochi.animate
 local api = vim.api
 
--- The padding, the search field, the tiles, the statuses and the names of the
--- columns, with a line between each.
-local FILTERS_HEIGHT = 14
+-- The padding, the search field, the difficulties, the statuses and the names
+-- of the columns, with a line between each.
+local FILTERS_HEIGHT = 10
 local WIDTH = 0.5
 
 ---@class leet.ui.browser
@@ -109,7 +109,13 @@ local Choice = m.component(function(props)
 		on_press = props.press,
 		on_hover = hovered,
 		white_space = "nowrap",
-		style = part(props.active, hovered, "leetcode_chip", on, "leetcode_chip_hover"),
+		style = part(
+			props.active,
+			hovered,
+			props.idle or "leetcode_chip",
+			on,
+			"leetcode_chip_hover"
+		),
 		m.inline(" " .. (type(props.title) == "function" and props.title() or props.title)),
 		props.count and m.inline({
 			style = part(props.active, hovered, "leetcode_dim", on, "leetcode_chip_hover"),
@@ -121,60 +127,6 @@ local Choice = m.component(function(props)
 		props.lhs and m.inline({
 			style = part(props.active, hovered, "leetcode_key", on, "leetcode_chip_key_hover"),
 			props.lhs .. " ",
-		}),
-	})
-end)
-
---- A difficulty as a tile, as on the dashboard: its name and key, how many of
---- its problems are solved, and a bar of that. Pressing it shows only those,
---- and pressing it again shows every difficulty.
-local Tile = m.component(function(props)
-	local state, option = props.state, props.option
-	local kind = option.kind
-	local stat = state.counts[kind]
-	local share = stat.total > 0 and stat.solved / stat.total or 0
-	local hovered = m.signal(false)
-	local function active()
-		return state.difficulty() == option.value
-	end
-
-	return m.block({
-		grow = 1,
-		basis = 0,
-		click = "double",
-		on_press = function()
-			state.difficulty(active() and "all" or option.value)
-		end,
-		on_hover = hovered,
-		border = "half",
-		padding = { 0, 1 },
-		style = part(
-			active,
-			hovered,
-			"leetcode_surface",
-			"leetcode_tile_" .. kind,
-			"leetcode_row_active"
-		),
-		m.flex({
-			justify = "between",
-			white_space = "nowrap",
-			m.inline(option.title(), "leetcode_" .. kind .. "_bold"),
-			m.inline(option.lhs, "leetcode_key"),
-		}),
-		m.flex({
-			justify = "between",
-			white_space = "nowrap",
-			m.inline({
-				m.inline(tostring(stat.solved), "leetcode_strong"),
-				m.inline("/" .. stat.total, "leetcode_muted"),
-			}),
-			m.inline(("%d%%"):format(math.floor(share * 100 + 0.5)), "leetcode_muted"),
-		}),
-		m.progress({
-			width = "full",
-			value = share,
-			style = "leetcode_bar_" .. kind,
-			track = "leetcode_track",
 		}),
 	})
 end)
@@ -309,10 +261,26 @@ local Filters = m.component(function(props)
 		end
 	end
 
-	local tiles = {}
+	--- A difficulty in its color, with how many of it are solved.
+	local levels = {}
 	for _, option in ipairs(difficulties) do
 		if option.kind then
-			tiles[#tiles + 1] = Tile({ state = state, option = option })
+			local stat = state.counts[option.kind]
+			levels[#levels + 1] = Choice({
+				title = option.title,
+				lhs = option.lhs,
+				kind = option.kind,
+				idle = "leetcode_" .. option.kind,
+				count = function()
+					return ("%d/%d"):format(stat.solved, stat.total)
+				end,
+				active = function()
+					return state.difficulty() == option.value
+				end,
+				press = function()
+					state.difficulty(state.difficulty() == option.value and "all" or option.value)
+				end,
+			})
 		end
 	end
 
@@ -337,7 +305,7 @@ local Filters = m.component(function(props)
 		padding = { 0, 2 },
 		padding_top = 1,
 		SearchField({ state = state }),
-		m.flex({ spacing = 2, margin_top = 1, tiles }),
+		m.flex({ spacing = 2, margin_top = 1, levels }),
 		m.flex({
 			margin_top = 1,
 			justify = "between",
@@ -595,10 +563,16 @@ function M.open(problems)
 	-- takes <Esc>, <CR>, <Tab> and o for itself, and gives them back.
 	local vims = { "i", "a", "I", "A", "/", "q", "e", "m", "H", "s", "x", "f", "r" }
 	local saved = {}
+	-- In the field's Normal mode, j and k go through the list while the cursor
+	-- stays in the field, and a second <Esc> goes to the list.
+	local moves = { "j", "k" }
 	state.restore_keys = function()
 		local buf, maps = saved.buf, saved.maps
 		saved = {}
 		if buf and api.nvim_buf_is_valid(buf) then
+			for _, lhs in ipairs(moves) do
+				pcall(vim.keymap.del, "n", lhs, { buffer = buf })
+			end
 			api.nvim_buf_call(buf, function()
 				for _, map in ipairs(maps) do
 					vim.fn.mapset("n", false, map)
@@ -616,6 +590,12 @@ function M.open(problems)
 			end
 		end
 		for _, key in pairs(M.picker:keys("input")) do
+			if key[1] == "n" and vim.tbl_contains(moves, key[2]) then
+				vim.keymap.set("n", key[2], function()
+					key[3]()
+					reactive.flush()
+				end, { buffer = buf, nowait = true })
+			end
 			if key[1] == "i" and not own[key[2]] then
 				vim.keymap.set("i", key[2], function()
 					key[3]()

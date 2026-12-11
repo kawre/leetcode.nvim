@@ -227,9 +227,6 @@ M.get = function()
 		groups["pill_" .. name] = { fg = color, bg = mix(bg, color, 0.18) }
 		groups["pill_" .. name .. "_cap"] = { fg = mix(bg, color, 0.18) }
 		groups["bar_" .. name] = { fg = color, bg = track }
-		groups[name .. "_bold"] = { fg = color, bold = true }
-		-- A difficulty's tile among the filters while it is on.
-		groups["tile_" .. name] = { bg = mix(bg, color, 0.14) }
 	end
 
 	-- An input is a solid block, and lighter while it has the cursor.

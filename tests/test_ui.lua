@@ -480,6 +480,30 @@ T["browser"]["escape goes to normal mode in the search, and again to the list"] 
 	eq(child.fn.mode(), "n")
 end
 
+T["browser"]["j and k in the search's normal mode go through the list"] = function()
+	open_browser(9)
+	child.type_keys("i", "<Esc>")
+	eq(child.lua_get("browser.picker:current().item.title_slug"), "p1")
+	child.type_keys("j", "j")
+	eq(child.lua_get("browser.picker:current().item.title_slug"), "p3")
+	child.type_keys("k")
+	eq(child.lua_get("browser.picker:current().item.title_slug"), "p2")
+	-- The cursor stays in the search, in normal mode.
+	eq(child.lua_get("vim.api.nvim_get_current_win() == browser.filters.win"), true)
+	eq(child.fn.mode(), "n")
+	-- <Esc> goes to the list, where j and k are the list's own again.
+	child.type_keys("<Esc>")
+	eq(child.lua_get("vim.api.nvim_get_current_win() == browser.list.win"), true)
+	child.type_keys("j")
+	eq(child.lua_get("browser.picker:current().item.title_slug"), "p3")
+	eq(
+		child.lua_get(
+			"#vim.tbl_filter(function(map) return map.lhs == 'j' end, vim.api.nvim_buf_get_keymap(browser.filters.buf, 'n'))"
+		),
+		0
+	)
+end
+
 T["browser"]["vim's keys edit the query in normal mode"] = function()
 	open_browser(9)
 	child.type_keys("i", "p", "r", "<Esc>", "x")
@@ -505,11 +529,10 @@ T["browser"]["a filter turns off again, with no all to press"] = function()
 	eq(filters_have("i to search"), true)
 end
 
-T["browser"]["difficulties are tiles with what is solved"] = function()
+T["browser"]["difficulties say how many of them are solved"] = function()
 	open_browser(9)
 	-- Problems 2, 5 and 8 are hard, and 2 and 8 of them solved.
-	eq(filters_have("2/3"), true)
-	eq(filters_have("67%"), true)
+	eq(filters_have("Hard 2/3 H"), true)
 end
 
 T["browser"]["statuses count what the other filters leave"] = function()
