@@ -225,7 +225,9 @@ local SearchField = m.component(function(props)
 				placeholder = i18n.search_problems,
 				placeholder_style = "leetcode_muted",
 				focus_style = fill,
-				esc = "blur",
+				-- <Esc>, or jk from a plugin, goes to Normal mode in the field, for
+				-- Vim's motions on the query, and a second <Esc> to the list.
+				esc = "normal",
 				click = "double",
 				ref = function(handle)
 					state.input = handle
@@ -236,6 +238,7 @@ local SearchField = m.component(function(props)
 				end,
 				on_blur = function()
 					state.typing(false)
+					state.restore_keys()
 					vim.schedule(function()
 						if M.picker and not M.picker.closed and M.is_open() then
 							M.picker:focus_list()
@@ -587,21 +590,31 @@ function M.open(problems)
 	-- Keys that leave the text alone move the selection while typing, as in
 	-- any picker: <C-n>, <C-p>, the arrows and the like.
 	local own = { ["<Esc>"] = true, ["<C-c>"] = true, ["<CR>"] = true }
+	-- Keys of the filters and the list that are Vim's own in the field's Normal
+	-- mode: x deletes there rather than showing what was attempted. The input
+	-- takes <Esc>, <CR>, <Tab> and o for itself, and gives them back.
+	local vims = { "i", "a", "I", "A", "/", "q", "e", "m", "H", "s", "x", "f", "r" }
+	local saved = {}
+	state.restore_keys = function()
+		local buf, maps = saved.buf, saved.maps
+		saved = {}
+		if buf and api.nvim_buf_is_valid(buf) then
+			api.nvim_buf_call(buf, function()
+				for _, map in ipairs(maps) do
+					vim.fn.mapset("n", false, map)
+				end
+			end)
+		end
+	end
 	state.typing_keys = function()
 		local buf = api.nvim_get_current_buf()
-		-- Typing can end without the input's <Esc>, as with a plugin that maps
-		-- jk to it and sends it unmapped: that ends it too.
-		api.nvim_create_autocmd("InsertLeave", {
-			buffer = buf,
-			once = true,
-			callback = function()
-				vim.schedule(function()
-					if state.input and state.input.is_focused() then
-						state.input.blur()
-					end
-				end)
-			end,
-		})
+		saved = { buf = buf, maps = {} }
+		for _, map in ipairs(api.nvim_buf_get_keymap(buf, "n")) do
+			if vim.tbl_contains(vims, map.lhs) then
+				table.insert(saved.maps, map)
+				pcall(vim.keymap.del, "n", map.lhs, { buffer = buf })
+			end
+		end
 		for _, key in pairs(M.picker:keys("input")) do
 			if key[1] == "i" and not own[key[2]] then
 				vim.keymap.set("i", key[2], function()
