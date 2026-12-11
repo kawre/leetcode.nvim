@@ -201,6 +201,20 @@ T["sign in"]["a good cookie opens the dashboard"] = function()
 	eq(child.lua_get("menu.page()"), "menu")
 end
 
+T["sign in"]["every key says what it does"] = function()
+	open_signin()
+	child.lua([[
+		descs = {}
+		for _, map in ipairs(vim.api.nvim_buf_get_keymap(menu.win.buf, "n")) do
+			descs[map.lhs] = map.desc
+		end
+	]])
+	eq(child.lua_get("descs.i"), "type the cookie")
+	eq(child.lua_get("descs.p"), "sign in with the cookie in the clipboard")
+	eq(child.lua_get("descs.o"), "open LeetCode's sign-in page in the browser")
+	eq(child.lua_get("descs.q"), "quit leetcode.nvim")
+end
+
 T["sign in"]["p signs in with the cookie in the clipboard"] = function()
 	open_signin()
 	-- The clipboard as the browser leaves it, without touching the real one.

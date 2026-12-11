@@ -251,6 +251,9 @@ M.key_prev_tab = "previous tab"
 M.key_use_testcase = "run this input as a testcase"
 M.key_full_output = "show the whole output"
 M.key_go_to_case = "go to the testcase that failed"
+M.key_sign_in_type = "type the cookie"
+M.key_sign_in_paste = "sign in with the cookie in the clipboard"
+M.key_sign_in_open = "open LeetCode's sign-in page in the browser"
 
 ---@param n integer
 function M.key_case(n)

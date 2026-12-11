@@ -228,6 +228,9 @@ M.key_prev_tab = "上一个标签"
 M.key_use_testcase = "将此输入作为测试用例运行"
 M.key_full_output = "显示全部输出"
 M.key_go_to_case = "跳到失败的测试用例"
+M.key_sign_in_type = "输入 Cookie"
+M.key_sign_in_paste = "用剪贴板中的 Cookie 登录"
+M.key_sign_in_open = "在浏览器中打开 LeetCode 登录页"
 
 ---@param n integer
 function M.key_case(n)

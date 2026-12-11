@@ -111,18 +111,18 @@ return m.component(function(props)
 		end)
 	end
 
-	m.use_key("i", focus, { nowait = true })
+	m.use_key("i", focus, { nowait = true, desc = i18n.key_sign_in_type })
 	--- Signs in with the cookie in the clipboard, or else the unnamed register.
 	m.use_key("p", function()
 		local ok, clip = pcall(vim.fn.getreg, "+")
 		local text = vim.trim(ok and clip ~= "" and clip or vim.fn.getreg("\""))
 		value(text)
 		submit(text)
-	end, { nowait = true })
-	m.use_key("o", open_browser, { nowait = true })
+	end, { nowait = true, desc = i18n.key_sign_in_paste })
+	m.use_key("o", open_browser, { nowait = true, desc = i18n.key_sign_in_open })
 	m.use_key("q", function()
 		require("leetcode").stop()
-	end, { nowait = true })
+	end, { nowait = true, desc = i18n.key_quit })
 
 	-- The frame's padding, its spine and the box of the input take their cells.
 	local inner = props.width - 4 - 3
