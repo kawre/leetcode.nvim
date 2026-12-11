@@ -272,6 +272,16 @@ local function filters_have(text)
 	return child.lua_get(("contains(browser.filters.buf, %q)"):format(text))
 end
 
+--- What the screen shows: the search types into its own row, so while typing
+--- that row holds only the query, and the rest of the field is drawn over it.
+local function screen_has(text)
+	local lines = {}
+	for _, row in ipairs(child.get_screenshot().text) do
+		lines[#lines + 1] = table.concat(row)
+	end
+	return table.concat(lines, "\n"):find(text, 1, true) ~= nil
+end
+
 T["browser"]["lists problems beside the menu"] = function()
 	open_browser(5)
 	eq(list_has("Problem 3"), true)
@@ -294,7 +304,7 @@ T["browser"]["truncates long titles while keeping the metadata visible"] = funct
 		true
 	)
 
-	child.type_keys("/", "N", "e", "e", "d", "l", "e", "<Esc>")
+	child.type_keys("/", "N", "e", "e", "d", "l", "e", "<Esc>", "<Esc>")
 	eq(child.lua_get("browser.picker:current().item.title_slug"), "p1")
 	eq(filters_have("1 of 5"), true)
 end
@@ -319,8 +329,8 @@ T["browser"]["filters are reached with h and l"] = function()
 	child.lua([[
 		browser.focus_filters()
 		for i, line in ipairs(buffer_text(browser.filters.buf)) do
-			local col = line:find("All", 1, true)
-			if col then vim.api.nvim_win_set_cursor(0, { i, col - 2 }) end
+			local col = line:find("Easy", 1, true)
+			if col then vim.api.nvim_win_set_cursor(0, { i, col - 1 }) end
 		end
 		browser.filters_view.cursor = nil
 		browser.filters_view:snap_cursor()
@@ -332,13 +342,13 @@ T["browser"]["filters are reached with h and l"] = function()
 		)
 	end
 
-	eq(under_cursor(), "All")
-	child.type_keys("l")
 	eq(under_cursor(), "Easy")
 	child.type_keys("l")
 	eq(under_cursor(), "Medium")
+	child.type_keys("l")
+	eq(under_cursor(), "Hard")
 	child.type_keys("h")
-	eq(under_cursor(), "Easy")
+	eq(under_cursor(), "Medium")
 	eq(filters_have("i to search"), true)
 end
 
@@ -367,8 +377,8 @@ T["browser"]["search filters as you type"] = function()
 	open_browser(30)
 	child.type_keys("/", "2", "5")
 	child.lua("vim.wait(20, function() reactive.flush(); return false end, 5)")
-	eq(filters_have("1 of 30"), true)
-	child.type_keys("<Esc>")
+	eq(screen_has("1 of 30"), true)
+	child.type_keys("<Esc>", "<Esc>")
 	eq(child.lua_get("vim.api.nvim_get_current_win() == browser.list.win"), true)
 end
 
@@ -460,18 +470,83 @@ T["browser"]["typing puts the selection back on top"] = function()
 	eq(child.lua_get("vim.api.nvim_win_get_cursor(browser.list.win)[1]"), 1)
 end
 
-T["browser"]["escape leaves the search for the list"] = function()
+T["browser"]["escape goes to normal mode in the search, and again to the list"] = function()
 	open_browser(5)
 	child.type_keys("i", "<Esc>")
+	eq(child.lua_get("vim.api.nvim_get_current_win() == browser.filters.win"), true)
+	eq(child.fn.mode(), "n")
+	child.type_keys("<Esc>")
 	eq(child.lua_get("vim.api.nvim_get_current_win() == browser.list.win"), true)
 	eq(child.fn.mode(), "n")
 end
 
-T["browser"]["all and any need no key"] = function()
-	open_browser(5)
-	eq(filters_have("All a"), false)
-	eq(filters_have("Any A"), false)
-	eq(filters_have("Easy e"), true)
+T["browser"]["j and k in the search's normal mode go through the list"] = function()
+	open_browser(9)
+	child.type_keys("i", "<Esc>")
+	eq(child.lua_get("browser.picker:current().item.title_slug"), "p1")
+	child.type_keys("j", "j")
+	eq(child.lua_get("browser.picker:current().item.title_slug"), "p3")
+	child.type_keys("k")
+	eq(child.lua_get("browser.picker:current().item.title_slug"), "p2")
+	-- The cursor stays in the search, in normal mode.
+	eq(child.lua_get("vim.api.nvim_get_current_win() == browser.filters.win"), true)
+	eq(child.fn.mode(), "n")
+	-- <Esc> goes to the list, where j and k are the list's own again.
+	child.type_keys("<Esc>")
+	eq(child.lua_get("vim.api.nvim_get_current_win() == browser.list.win"), true)
+	child.type_keys("j")
+	eq(child.lua_get("browser.picker:current().item.title_slug"), "p3")
+	eq(
+		child.lua_get(
+			"#vim.tbl_filter(function(map) return map.lhs == 'j' end, vim.api.nvim_buf_get_keymap(browser.filters.buf, 'n'))"
+		),
+		0
+	)
+end
+
+T["browser"]["vim's keys edit the query in normal mode"] = function()
+	open_browser(9)
+	child.type_keys("i", "p", "r", "<Esc>", "x")
+	child.lua("reactive.flush()")
+	-- x deletes the r, rather than showing only what was attempted.
+	eq(child.lua_get("browser.picker.query()"), "p")
+	eq(child.lua_get("#browser.picker.filtered()"), 9)
+	-- Back in the list, x is the filter again: nothing here was attempted.
+	child.type_keys("<Esc>", "x")
+	child.lua("reactive.flush()")
+	eq(child.lua_get("#browser.picker.filtered()"), 0)
+end
+
+T["browser"]["a filter turns off again, with no all to press"] = function()
+	open_browser(9)
+	eq(filters_have("All"), false)
+	eq(filters_have("Any"), false)
+	child.type_keys("e")
+	child.lua("reactive.flush()")
+	eq(filters_have("3 of 9"), true)
+	child.type_keys("e")
+	child.lua("reactive.flush()")
+	eq(filters_have("i to search"), true)
+end
+
+T["browser"]["difficulties say how many of them are solved"] = function()
+	open_browser(9)
+	-- Problems 2, 5 and 8 are hard, and 2 and 8 of them solved.
+	eq(filters_have("Hard 2/3 H"), true)
+end
+
+T["browser"]["statuses count what the other filters leave"] = function()
+	open_browser(9)
+	eq(filters_have("Solved 4"), true)
+	-- Of the easy ones, 3, 6 and 9, only 6 is solved.
+	child.type_keys("e")
+	child.lua("reactive.flush()")
+	eq(filters_have("Solved 1"), true)
+end
+
+T["browser"]["keys are listed along the bottom"] = function()
+	open_browser(3)
+	eq(child.lua_get("contains(browser.footer.buf, 'random')"), true)
 end
 
 T["browser"]["the field looks different while typing"] = function()
@@ -484,7 +559,7 @@ T["browser"]["the field looks different while typing"] = function()
 	]])
 	child.type_keys("i")
 	child.lua("typing = color()")
-	child.type_keys("<Esc>")
+	child.type_keys("<Esc>", "<Esc>")
 	child.lua("back = color()")
 	eq(child.lua_get("idle ~= typing"), true)
 	eq(child.lua_get("back == idle"), true)
@@ -501,6 +576,11 @@ T["browser"]["the cursor only shows in the search"] = function()
 	eq(cursor_hidden(), true)
 
 	child.type_keys("i")
+	eq(cursor_hidden(), false)
+
+	-- Normal mode in the search still edits it. (An empty one draws its own
+	-- cursor over the field, where Neovim's would sit before the placeholder.)
+	child.type_keys("a", "<Esc>")
 	eq(cursor_hidden(), false)
 
 	child.type_keys("<Esc>")
@@ -537,7 +617,7 @@ T["browser"]["typing lights up the field and shows the count"] = function()
 	open_browser(9)
 	child.type_keys("i", "1")
 	child.lua("vim.wait(20, function() reactive.flush(); return false end, 5)")
-	eq(filters_have("1 of 9"), true)
+	eq(screen_has("1 of 9"), true)
 	child.lua([[
 		Mochi.animate.tick(500)
 		local name = browser_state_style()
@@ -616,7 +696,7 @@ T["browser"]["moves as every picker does"] = function()
 	eq(child.lua_get("browser.picker:current().item.title_slug"), "p39")
 end
 
-T["browser"]["leaving the search however it ends goes back to the list"] = function()
+T["browser"]["jk from a plugin goes to normal mode in the search"] = function()
 	open_browser(40)
 	-- As better-escape.nvim does it: jk sends <Esc>, unmapped.
 	child.lua([[
@@ -628,9 +708,12 @@ T["browser"]["leaving the search however it ends goes back to the list"] = funct
 	child.lua("vim.wait(20, function() reactive.flush(); return false end, 5)")
 	child.type_keys("j", "k")
 	child.lua("vim.wait(20, function() reactive.flush(); return false end, 5)")
-	eq(child.lua_get("vim.api.nvim_get_current_win() == browser.list.win"), true)
+	eq(child.lua_get("vim.api.nvim_get_current_win() == browser.filters.win"), true)
 	eq(child.fn.mode(), "n")
-	-- The query stays, and j and k move in what it found.
+	-- <Esc> goes on to the list. The query stays, and j and k move in what
+	-- it found.
+	child.type_keys("<Esc>")
+	eq(child.lua_get("vim.api.nvim_get_current_win() == browser.list.win"), true)
 	eq(child.lua_get("browser.picker.query()"), "12")
 	child.type_keys("j")
 	eq(child.lua_get("browser.picker:current().item.title_slug"), "p12")

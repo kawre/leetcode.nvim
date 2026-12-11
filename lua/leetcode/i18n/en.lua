@@ -46,10 +46,20 @@ M.sign_out_tile = "forget it"
 M.cookie_detail = "paste a new session cookie"
 M.sign_out_detail = "forget this session and sign out"
 M.sign_in_card = "Sign in to LeetCode"
-M.sign_in_hint = "Paste the session cookie from your browser."
 M.sign_in_local = "It stays on this machine."
 M.sign_in = "Sign in"
 M.sign_in_desc = "paste your session cookie"
+M.sign_in_step_browser = "Sign in on LeetCode in your browser"
+M.sign_in_step_copy = "Copy the cookie of a request to LeetCode"
+M.sign_in_step_copy_hint = "DevTools › Network › any request › Headers › Cookie"
+M.sign_in_step_paste = "Paste it here"
+M.sign_in_submit = "↵ sign in"
+M.sign_in_paste = "paste from clipboard"
+
+---@param name string
+function M.sign_in_missing(name)
+	return ("The cookie has no %s"):format(name)
+end
 M.cookie = "Cookie"
 M.sign_out = "Sign out"
 
@@ -95,6 +105,8 @@ M.solved_count = "solved"
 M.submissions = "submissions"
 M.active_days = "active days"
 M.best_streak = "best streak"
+M.less = "less"
+M.more = "more"
 
 ---@param skill "fundamental"|"intermediate"|"advanced"
 function M.skill(skill)
@@ -124,6 +136,13 @@ M.no_matches = "No problems match these filters"
 M.any = "Any"
 M.todo = "Todo"
 M.free = "Free"
+M.column_title = "Title"
+M.column_acceptance = "Acceptance"
+M.hint_open = "open"
+M.hint_search = "search"
+M.hint_random = "random"
+M.hint_filters = "filters"
+M.hint_close = "close"
 
 --- After the number shown, as "12 of 3000".
 ---@param total integer
@@ -222,5 +241,30 @@ function M.opening(title)
 end
 M.opening_daily = "Opening the daily challenge"
 M.drawing_random = "Picking a random problem"
+
+-- What each key does, for the list of keys a window shows on `?`
+M.key_open = "open what the cursor is on"
+M.key_back = "back to the menu"
+M.key_quit = "quit leetcode.nvim"
+M.key_update = "update the statistics"
+M.key_open_link = "open the link under the cursor"
+M.key_close = "close"
+M.key_case_add = "add a testcase"
+M.key_case_remove = "remove this testcase"
+M.key_case_reset = "reset the testcases"
+M.key_case_edit = "type into the field"
+M.key_next_tab = "next tab"
+M.key_prev_tab = "previous tab"
+M.key_use_testcase = "run this input as a testcase"
+M.key_full_output = "show the whole output"
+M.key_go_to_case = "go to the testcase that failed"
+M.key_sign_in_type = "type the cookie"
+M.key_sign_in_paste = "sign in with the cookie in the clipboard"
+M.key_sign_in_open = "open LeetCode's sign-in page in the browser"
+
+---@param n integer
+function M.key_case(n)
+	return ("testcase %d"):format(n)
+end
 
 return M

@@ -31,7 +31,7 @@ return m.component(function(p)
 			p.on_press()
 		end
 	end
-	m.use_key(p.lhs, press, { noremap = false, silent = true, nowait = true })
+	m.use_key(p.lhs, press, { noremap = false, silent = true, nowait = true, desc = p.detail })
 
 	return Frame({
 		selected = selected,

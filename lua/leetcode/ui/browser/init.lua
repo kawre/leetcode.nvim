@@ -15,7 +15,9 @@ local ui = require("leetcode.ui.util")
 local animate = Mochi.animate
 local api = vim.api
 
-local FILTERS_HEIGHT = 9
+-- The padding, the search field, the difficulties, the statuses and the names
+-- of the columns, with a line between each.
+local FILTERS_HEIGHT = 10
 local WIDTH = 0.5
 
 ---@class leet.ui.browser
@@ -85,60 +87,53 @@ local statuses = {
 	},
 }
 
---- A filter that can be pressed, showing its key.
+--- The style of a part of a filter: its own while the filter is off, the
+--- filter's tint while it is on, and lifted under the mouse.
+local function part(active, hovered, idle, on, lifted)
+	return function()
+		if active() then
+			return on
+		end
+		return hovered() and lifted or idle
+	end
+end
+
+--- A filter that can be pressed: text with its count and key, and a chip tinted
+--- by its color while it is on. Pressing it again turns it off.
 local Choice = m.component(function(props)
 	local hovered = m.signal(false)
+	local on = "leetcode_chip_" .. (props.kind and props.kind .. "_" or "") .. "active"
 
 	return m.inline({
 		click = "double",
 		on_press = props.press,
 		on_hover = hovered,
 		white_space = "nowrap",
-		style = function()
-			if props.active() then
-				return "leetcode_tab_active"
-			end
-			return hovered() and "leetcode_row_active" or "leetcode_tab"
-		end,
-		m.inline((" %s "):format(type(props.title) == "function" and props.title() or props.title)),
-		props.lhs and m.inline({
-			style = function()
-				return props.active() and "leetcode_tab_active" or "leetcode_key"
+		style = part(
+			props.active,
+			hovered,
+			props.idle or "leetcode_chip",
+			on,
+			"leetcode_chip_hover"
+		),
+		m.inline(" " .. (type(props.title) == "function" and props.title() or props.title)),
+		props.count and m.inline({
+			style = part(props.active, hovered, "leetcode_dim", on, "leetcode_chip_hover"),
+			function()
+				return " " .. props.count()
 			end,
+		}),
+		m.inline(" "),
+		props.lhs and m.inline({
+			style = part(props.active, hovered, "leetcode_key", on, "leetcode_chip_key_hover"),
 			props.lhs .. " ",
 		}),
 	})
 end)
 
-local function choices(options, selected, set)
-	return m.flex({
-		spacing = 1,
-		vim.tbl_map(function(option)
-			return Choice({
-				title = option.title,
-				lhs = option.lhs,
-				active = function()
-					return selected() == option.value
-				end,
-				press = function()
-					set(option.value)
-				end,
-			})
-		end, options),
-	})
-end
-
---- Room the count takes at the end of the search field.
----@param state table
----@return integer
-local function count_width(state)
-	local total = #state.problems
-	return vim.api.nvim_strwidth(tostring(total) .. i18n.of_total(total))
-end
-
---- An input across the top, which the search float covers while typing. It is
---- lighter while selected, and lighter still with a bar of the accent beside it
---- while typing.
+--- The search field: an input across the top, lighter while selected, and
+--- lighter still with a bar of the accent beside it while typing. Typing
+--- filters on every key, and the list's keys move the selection meanwhile.
 local SearchField = m.component(function(props)
 	local state = props.state
 	local hovered = m.signal(false)
@@ -147,7 +142,8 @@ local SearchField = m.component(function(props)
 	local bar = m.animated(0, { duration = 120 })
 	m.effect(function()
 		local typing = state.typing()
-		light(typing and 1 or hovered() and 0.5 or 0)
+		-- The cursor of the filters hovers the field only while it is there.
+		light(typing and 1 or hovered() and state.in_filters() and 0.5 or 0)
 		bar(typing and 1 or 0)
 	end)
 
@@ -156,14 +152,12 @@ local SearchField = m.component(function(props)
 	local fill = animate.tint({ bg = field }, { bg = focused }, light)
 	-- A half block inside the fill, which at rest has the color of the fill.
 	local edge = animate.tint({ fg = field }, { fg = kit.color("leetcode_accent", "fg") }, bar)
-	state.field_style = fill
 
 	return m.flex({
 		click = "double",
 		on_press = state.search,
 		on_hover = hovered,
 		white_space = "nowrap",
-		margin_bottom = 1,
 		style = fill,
 		m.block({
 			width = 1,
@@ -174,21 +168,40 @@ local SearchField = m.component(function(props)
 		}),
 		m.flex({
 			grow = 1,
-			justify = "between",
 			padding = { 1, 1 },
-			m.inline({
-				shrink = 1,
-				m.inline(kit.icons.search .. " ", "leetcode_accent"),
-				m.inline({
-					style = function()
-						return state.query() == "" and "leetcode_muted" or "leetcode_strong"
-					end,
-					function()
-						local query = state.query()
-						return query == "" and i18n.search_problems or query
-					end,
-				}),
-			}),
+			m.inline({ shrink = 0, m.inline(kit.icons.search .. " ", "leetcode_accent") }),
+			m.input({
+				grow = 1,
+				basis = 0,
+				value = state.query,
+				placeholder = i18n.search_problems,
+				placeholder_style = "leetcode_muted",
+				focus_style = fill,
+				-- <Esc>, or jk from a plugin, goes to Normal mode in the field, for
+				-- Vim's motions on the query, and a second <Esc> to the list.
+				esc = "normal",
+				click = "double",
+				ref = function(handle)
+					state.input = handle
+				end,
+				on_focus = function()
+					state.typing(true)
+					state.typing_keys()
+				end,
+				on_blur = function()
+					state.typing(false)
+					state.restore_keys()
+					vim.schedule(function()
+						if M.picker and not M.picker.closed and M.is_open() then
+							M.picker:focus_list()
+						end
+					end)
+				end,
+				on_submit = function()
+					state.input.blur()
+					M.picker:confirm()
+				end,
+			}, fill),
 			m.inline({
 				shrink = 0,
 				margin_left = 2,
@@ -211,25 +224,127 @@ local SearchField = m.component(function(props)
 	})
 end)
 
+--- The names of the list's columns, over the columns: the title past the
+--- marker and the number, the acceptance over its percentages.
+local function Columns()
+	return m.flex({
+		justify = "between",
+		white_space = "nowrap",
+		m.inline({
+			shrink = 1,
+			overflow_x = "hidden",
+			m.inline(("%6s  "):format("#"), "leetcode_dim"),
+			m.inline(i18n.column_title, "leetcode_dim"),
+		}),
+		m.inline({
+			shrink = 0,
+			margin_left = 2,
+			-- Ends where the percentages do, and leaves the difficulty's cells.
+			m.inline(i18n.column_acceptance, "leetcode_dim"),
+			m.inline((" "):rep(7)),
+		}),
+	})
+end
+
 local Filters = m.component(function(props)
 	local state = props.state
 
+	--- How many problems a status would leave, with the other filters as they are.
+	local function count(status)
+		return function()
+			return #filter.apply(state.problems, {
+				difficulty = state.difficulty(),
+				status = status,
+				free = state.free(),
+				query = "",
+			})
+		end
+	end
+
+	--- A difficulty in its color, with how many of it are solved.
+	local levels = {}
+	for _, option in ipairs(difficulties) do
+		if option.kind then
+			local stat = state.counts[option.kind]
+			levels[#levels + 1] = Choice({
+				title = option.title,
+				lhs = option.lhs,
+				kind = option.kind,
+				idle = "leetcode_" .. option.kind,
+				count = function()
+					return ("%d/%d"):format(stat.solved, stat.total)
+				end,
+				active = function()
+					return state.difficulty() == option.value
+				end,
+				press = function()
+					state.difficulty(state.difficulty() == option.value and "all" or option.value)
+				end,
+			})
+		end
+	end
+
+	local chips = {}
+	for _, option in ipairs(statuses) do
+		if option.lhs then
+			chips[#chips + 1] = Choice({
+				title = option.title,
+				lhs = option.lhs,
+				count = count(option.value),
+				active = function()
+					return state.status() == option.value
+				end,
+				press = function()
+					state.status(state.status() == option.value and "all" or option.value)
+				end,
+			})
+		end
+	end
+
 	return m.block({
-		padding = { 1, 2 },
+		padding = { 0, 2 },
+		padding_top = 1,
 		SearchField({ state = state }),
-		m.block({ margin_bottom = 1, choices(difficulties, state.difficulty, state.difficulty) }),
+		m.flex({ spacing = 2, margin_top = 1, levels }),
 		m.flex({
-			spacing = 1,
-			choices(statuses, state.status, state.status),
+			margin_top = 1,
+			justify = "between",
+			white_space = "nowrap",
+			m.flex({ spacing = 1, chips }),
 			Choice({
-				title = i18n.free,
+				title = function()
+					return (state.free() and "● " or "○ ") .. i18n.free
+				end,
 				lhs = "f",
 				active = state.free,
 				press = state.toggle_free,
 			}),
 		}),
+		m.block({ margin_top = 1, Columns() }),
 	})
 end)
+
+--- What the keys do, along the bottom.
+local function Hints()
+	local hints = {
+		{ "↵", i18n.hint_open },
+		{ "i", i18n.hint_search },
+		{ "r", i18n.hint_random },
+		{ "⇥", i18n.hint_filters },
+		{ "q", i18n.hint_close },
+	}
+	return m.flex({
+		padding = { 0, 2 },
+		spacing = 3,
+		white_space = "nowrap",
+		vim.tbl_map(function(hint)
+			return m.inline({
+				m.inline(hint[1] .. " ", "leetcode_key"),
+				m.inline(hint[2], "leetcode_dim"),
+			})
+		end, hints),
+	})
+end
 
 --- A row of the list. Rows show only while they fit, so what one is doing, such
 --- as opening its problem, is kept in the state rather than in the row.
@@ -266,7 +381,8 @@ local function Row(state, problem, ctx)
 		}),
 		m.inline({
 			shrink = 0,
-			margin_right = 1,
+			-- As far from the edge as the filters above, past the scrollbar.
+			margin_right = 2,
 			m.inline(rate, "leetcode_muted"),
 			-- Six cells, which a difficulty in Chinese takes fewer bytes than.
 			m.inline({
@@ -285,9 +401,24 @@ local function create_state(problems)
 		status = m.signal("all"),
 		free = m.signal(false),
 		typing = m.signal(false),
+		-- Whether the filters have the cursor.
+		in_filters = m.signal(false),
 		-- The problems being opened, by slug, each with its loader in its row.
 		busy = m.signal({}),
 	}
+
+	-- How many problems of each difficulty there are, and how many are solved.
+	state.counts = {}
+	for _, kind in ipairs({ "easy", "medium", "hard" }) do
+		state.counts[kind] = { total = 0, solved = 0 }
+	end
+	for _, problem in ipairs(problems) do
+		local stat = state.counts[problem.difficulty:lower()]
+		if stat then
+			stat.total = stat.total + 1
+			stat.solved = stat.solved + (problem.status == "ac" and 1 or 0)
+		end
+	end
 
 	function state.toggle_free()
 		state.free(not state.free())
@@ -309,53 +440,6 @@ local function create_state(problems)
 	end
 
 	return state
-end
-
---- Types into a line over the search field, filtering on every key.
----@param state table
-local function search(state)
-	local anchor = M.filters
-	if not (anchor and anchor:valid()) or state.typing() then
-		return
-	end
-
-	local buf = api.nvim_create_buf(false, true)
-	vim.bo[buf].bufhidden = "wipe"
-	api.nvim_buf_set_lines(buf, 0, -1, false, { state.query() })
-
-	local win = api.nvim_open_win(buf, true, {
-		relative = "win",
-		win = anchor.win,
-		-- Over the text of the field: past the padding of the window, the bar and
-		-- the padding of the field, and the icon.
-		row = 2,
-		col = 6,
-		width = math.max(api.nvim_win_get_width(anchor.win) - 6 - 3 - 2 - count_width(state), 10),
-		height = 1,
-		style = "minimal",
-		zindex = 60,
-	})
-	vim.wo[win].winhighlight = "NormalFloat:" .. (state.field_style or "leetcode_input_focus")
-	state.typing(true)
-	state.search_win = win
-	M.picker:attach_input(buf, win)
-	vim.cmd.startinsert({ bang = true })
-end
-
---- Ends typing, however it ends, and goes back to the list.
----@param state table
-local function leave_search(state)
-	if not state.typing() then
-		return
-	end
-	state.typing(false)
-	M.picker:detach_input()
-	local win = state.search_win
-	state.search_win = nil
-	if win and api.nvim_win_is_valid(win) then
-		api.nvim_win_close(win, true)
-	end
-	M.picker:focus_list()
 end
 
 --- Goes to the filters on purpose, which moving between windows does not.
@@ -447,19 +531,21 @@ function M.open(problems)
 			end,
 		},
 		on_select = function(problem)
-			leave_search(state)
 			state.open(problem)
 		end,
 		-- q, <Esc> and the like close the picker, and the browser with it.
 		on_close = function()
 			M.close()
 		end,
-		-- Typing happens in a float over the search field, there only while typing.
+		-- Typing happens in the search field, among the filters.
 		on_focus_input = function()
-			search(state)
-		end,
-		on_input_leave = function()
-			leave_search(state)
+			if not state.input then
+				return
+			end
+			if api.nvim_get_current_win() ~= M.filters.win then
+				M.entering_filters = true
+			end
+			state.input.focus()
 		end,
 		keys = {},
 	})
@@ -469,12 +555,63 @@ function M.open(problems)
 		M.picker:focus_input()
 	end
 
+	-- Keys that leave the text alone move the selection while typing, as in
+	-- any picker: <C-n>, <C-p>, the arrows and the like.
+	local own = { ["<Esc>"] = true, ["<C-c>"] = true, ["<CR>"] = true }
+	-- Keys of the filters and the list that are Vim's own in the field's Normal
+	-- mode: x deletes there rather than showing what was attempted. The input
+	-- takes <Esc>, <CR>, <Tab> and o for itself, and gives them back.
+	local vims = { "i", "a", "I", "A", "/", "q", "e", "m", "H", "s", "x", "f", "r" }
+	local saved = {}
+	-- In the field's Normal mode, j and k go through the list while the cursor
+	-- stays in the field, and a second <Esc> goes to the list.
+	local moves = { "j", "k" }
+	state.restore_keys = function()
+		local buf, maps = saved.buf, saved.maps
+		saved = {}
+		if buf and api.nvim_buf_is_valid(buf) then
+			for _, lhs in ipairs(moves) do
+				pcall(vim.keymap.del, "n", lhs, { buffer = buf })
+			end
+			api.nvim_buf_call(buf, function()
+				for _, map in ipairs(maps) do
+					vim.fn.mapset("n", false, map)
+				end
+			end)
+		end
+	end
+	state.typing_keys = function()
+		local buf = api.nvim_get_current_buf()
+		saved = { buf = buf, maps = {} }
+		for _, map in ipairs(api.nvim_buf_get_keymap(buf, "n")) do
+			if vim.tbl_contains(vims, map.lhs) then
+				table.insert(saved.maps, map)
+				pcall(vim.keymap.del, "n", map.lhs, { buffer = buf })
+			end
+		end
+		for _, key in pairs(M.picker:keys("input")) do
+			if key[1] == "n" and vim.tbl_contains(moves, key[2]) then
+				vim.keymap.set("n", key[2], function()
+					key[3]()
+					reactive.flush()
+				end, { buffer = buf, nowait = true })
+			end
+			if key[1] == "i" and not own[key[2]] then
+				vim.keymap.set("i", key[2], function()
+					key[3]()
+					reactive.flush()
+				end, { buffer = buf, nowait = true })
+			end
+		end
+	end
+
 	local options = { show = false, minimal = true, wo = { winhighlight = "Normal:Normal" } }
 	M.filters = Mochi.window(vim.tbl_extend("force", options, {}))
 	M.list = Mochi.window(vim.tbl_extend("force", options, {}))
+	M.footer = Mochi.window(vim.tbl_extend("force", options, {}))
 
 	M.layout = Mochi.layout({
-		wins = { filters = M.filters, list = M.list },
+		wins = { filters = M.filters, list = M.list, footer = M.footer },
 		show = false,
 		layout = {
 			box = "vertical",
@@ -483,6 +620,7 @@ function M.open(problems)
 			width = WIDTH,
 			{ win = "filters", height = FILTERS_HEIGHT },
 			{ win = "list" },
+			{ win = "footer", height = 1 },
 		},
 	})
 	M.layout:show()
@@ -502,7 +640,16 @@ function M.open(problems)
 		to_list(M.layout.root.win)
 	end, { buf = true })
 
+	M.footer:on("WinEnter", function()
+		to_list(M.footer.win)
+	end, { buf = true })
+
+	M.filters:on("WinLeave", function()
+		state.in_filters(false)
+	end, { buf = true })
+
 	M.filters:on("WinEnter", function()
+		state.in_filters(true)
 		if M.entering_filters then
 			M.entering_filters = false
 			return
@@ -554,11 +701,13 @@ function M.open(problems)
 	M.picker:bind(M.filters.buf, "other")
 	M.filters:map("n", "<CR>", function()
 		M.filters_view:press()
-	end)
+	end, { desc = i18n.key_open })
 	M.picker:attach_list(M.list)
 	M.list_view = M.picker.view
 
 	M.filters_view:render(Filters({ state = state }))
+	M.footer_view = Mochi.view(M.footer, { hide_cursor = true })
+	M.footer_view:render(Hints())
 	M.picker:focus_list()
 end
 
@@ -574,7 +723,9 @@ function M.close()
 		picker:close()
 	end
 	M.filters_view:destroy()
+	M.footer_view:destroy()
 	M.filters:close()
+	M.footer:close()
 	M.list:close()
 	M.layout:close({ wins = false })
 	M.layout = nil

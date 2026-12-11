@@ -3,7 +3,7 @@
 local m = require("mochi")
 
 local api = vim.api
-local floor, sin, max = math.floor, math.sin, math.max
+local floor, sin, max, min = math.floor, math.sin, math.max, math.min
 
 ---@class leet.ui.snow
 local M = {}
@@ -16,6 +16,13 @@ local SPRITE_W = 9
 local SPRITE_H = 3
 local SPARKLES = { "∗", "·", "·", "." }
 local FIRST_FLYBY = { 3, 6 }
+
+-- Snow piling up along the bottom edge.
+local DRIFT_ROWS = 4 -- tallest a drift may grow, in rows
+local DRIFT_SHARE = 0.12 -- of the window height, at most
+local DEPOSIT = 0.3 -- rows a landing flake adds
+local REPOSE = 0.6 -- steepest step between neighbours before snow slides
+local PARTIAL = { "▁", "▂", "▃", "▄", "▅", "▆", "▇" }
 local NEXT_FLYBY = { 10, 18 }
 
 local LAYERS = {
@@ -59,6 +66,8 @@ function M.palette()
 		snow_far = { fg = mix(bg, fg, 0.22) },
 		snow_mid = { fg = mix(bg, fg, 0.42) },
 		snow_near = { fg = mix(bg, fg, 0.68) },
+		snow_drift = { fg = mix(bg, fg, 0.55) },
+		snow_crest = { fg = mix(bg, fg, 0.8) },
 		reindeer = { fg = mix(bg, 0xd4a373, light and 0.85 or 0.72) },
 		reindeer_nose = { fg = color("DiagnosticError", "fg") or 0xf8615c, bold = true },
 		reindeer_sparkle = { fg = mix(bg, accent, 0.6) },
@@ -123,18 +132,95 @@ function M.populate(flakes, width, height)
 	return flakes
 end
 
---- Zero-indexed `(col, row)` of `flake` at `seconds` inside `width` × `height`.
+--- Zero-indexed `(col, row)` of `flake` at `seconds` inside `width` × `height`,
+--- and how many times it has wrapped past the bottom.
 ---@param flake table
 ---@param seconds number
 ---@param width integer
 ---@param height integer
 ---@return integer col
 ---@return integer row
+---@return integer cycle
 function M.position(flake, seconds, width, height)
-	local row = floor((flake.y + flake.speed * seconds) % height)
+	local fall = flake.y + flake.speed * seconds
+	local row = floor(fall % height)
 	local sway = sin(seconds * flake.freq + flake.phase) * flake.amp
 	local col = floor((flake.x + flake.drift * seconds + sway) % width)
-	return col, row
+	return col, row, floor(fall / height)
+end
+
+--- Fits `drift` to `width` × `height`, giving each column a ceiling that rolls
+--- into gentle dunes, and keeping the snow already fallen.
+---@param drift table
+---@param width integer
+---@param height integer
+---@return table drift
+function M.drift_fit(drift, width, height)
+	if drift.width == width and drift.height == height then
+		return drift
+	end
+	drift.heights = drift.heights or {}
+	drift.caps = drift.caps or {}
+	drift.phase = drift.phase or { math.random() * math.pi * 2, math.random() * math.pi * 2 }
+	local rows = max(1, min(DRIFT_ROWS, floor(height * DRIFT_SHARE)))
+	local p1, p2 = drift.phase[1], drift.phase[2]
+	for col = 0, width - 1 do
+		local wave = 0.6 * sin(col * 0.13 + p1) + 0.4 * sin(col * 0.041 + p2)
+		drift.caps[col] = rows * (0.7 + 0.3 * wave)
+		drift.heights[col] = min(drift.heights[col] or 0, drift.caps[col])
+	end
+	for col = width, (drift.width or 0) - 1 do
+		drift.heights[col], drift.caps[col] = nil, nil
+	end
+	drift.width, drift.height = width, height
+	return drift
+end
+
+--- Settles `amount` rows of snow at `col`, letting it slide down to a lower
+--- neighbour while the step there is steeper than the snow can hold.
+---@param drift table
+---@param col integer
+---@param amount number
+function M.deposit(drift, col, amount)
+	local heights, caps, width = drift.heights, drift.caps, drift.width
+	if not heights[col] then
+		return
+	end
+	for _ = 1, width do
+		local here = heights[col] + amount
+		local best, low = nil, here - REPOSE
+		for _, n in ipairs({ col - 1, col + 1 }) do
+			local h = heights[n]
+			if h and h < low and h < caps[n] then
+				best, low = n, h
+			end
+		end
+		if not best then
+			break
+		end
+		col = best
+	end
+	heights[col] = min(caps[col], heights[col] + amount)
+end
+
+--- Draws the drift along the bottom edge of `ctx`.
+---@param ctx mochi.canvas.context
+---@param drift table
+---@param palette table<string, vim.api.keyset.highlight>
+function M.draw_drift(ctx, drift, palette)
+	local h = ctx.height
+	for col = 0, drift.width - 1 do
+		local depth = drift.heights[col]
+		local eighths = floor(depth * 8 + 0.5)
+		local full, part = floor(eighths / 8), eighths % 8
+		for r = 0, full - 1 do
+			local crest = part == 0 and r == full - 1
+			ctx:set(col, h - 1 - r, "█", crest and palette.snow_crest or palette.snow_drift)
+		end
+		if part > 0 then
+			ctx:set(col, h - 1 - full, PARTIAL[part], palette.snow_crest)
+		end
+	end
 end
 
 --- Creates a small formation of 1–3 flying reindeer crossing the sky.
@@ -256,10 +342,26 @@ function M.draw(ctx, flakes, seconds, palette, state)
 		return
 	end
 	M.populate(flakes, w, h)
+	local drift = state and M.drift_fit(state.drift or {}, w, h)
+	if state then
+		state.drift = drift
+	end
 	for i = 1, #flakes do
 		local flake = flakes[i]
-		local col, row = M.position(flake, seconds, w, h)
-		ctx:set(col, row, flake.glyph, palette[flake.style])
+		local col, row, cycle = M.position(flake, seconds, w, h)
+		if drift and flake.depth > 1 then
+			-- Nearer flakes settle onto the drift and stay hidden until they wrap.
+			if flake.landed ~= cycle and row + 1 >= h - drift.heights[col] then
+				flake.landed = cycle
+				M.deposit(drift, col, DEPOSIT)
+			end
+		end
+		if flake.landed ~= cycle then
+			ctx:set(col, row, flake.glyph, palette[flake.style])
+		end
+	end
+	if drift then
+		M.draw_drift(ctx, drift, palette)
 	end
 
 	if state and h >= SPRITE_H + 1 and w >= SPRITE_W + 4 then

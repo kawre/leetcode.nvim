@@ -26,7 +26,7 @@ return m.component(function(p)
 		end)
 	end
 	local lhs = tostring(p.index)
-	m.use_key(lhs, press, { nowait = true })
+	m.use_key(lhs, press, { nowait = true, desc = title })
 
 	--- A group, or the one it steps back to while something else is lit.
 	local function text(group, back)

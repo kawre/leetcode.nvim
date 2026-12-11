@@ -46,10 +46,20 @@ M.sign_out_tile = "忘记会话"
 M.cookie_detail = "粘贴新的会话 Cookie"
 M.sign_out_detail = "忘记此会话并退出"
 M.sign_in_card = "登录 LeetCode"
-M.sign_in_hint = "粘贴浏览器中的会话 Cookie。"
 M.sign_in_local = "它只保存在本机。"
 M.sign_in = "登录"
 M.sign_in_desc = "粘贴你的会话 Cookie"
+M.sign_in_step_browser = "在浏览器中登录 LeetCode"
+M.sign_in_step_copy = "复制发往 LeetCode 的请求的 Cookie"
+M.sign_in_step_copy_hint = "开发者工具 › 网络 › 任意请求 › 标头 › Cookie"
+M.sign_in_step_paste = "粘贴到这里"
+M.sign_in_submit = "↵ 登录"
+M.sign_in_paste = "从剪贴板粘贴"
+
+---@param name string
+function M.sign_in_missing(name)
+	return ("Cookie 中缺少 %s"):format(name)
+end
 M.cookie = "Cookie"
 M.sign_out = "退出登录"
 
@@ -90,6 +100,8 @@ M.solved_count = "已解答"
 M.submissions = "次提交"
 M.active_days = "天有提交"
 M.best_streak = "天最长连续"
+M.less = "少"
+M.more = "多"
 
 function M.skill(skill)
 	return SKILLS[skill] or skill
@@ -116,6 +128,13 @@ M.no_matches = "没有符合筛选条件的题目"
 M.any = "全部"
 M.todo = "未开始"
 M.free = "免费"
+M.column_title = "题目"
+M.column_acceptance = "通过率"
+M.hint_open = "打开"
+M.hint_search = "搜索"
+M.hint_random = "随机"
+M.hint_filters = "筛选"
+M.hint_close = "关闭"
 
 function M.of_total(total)
 	return (" / %d"):format(total)
@@ -199,5 +218,30 @@ function M.opening(title)
 end
 M.opening_daily = "正在打开每日一题"
 M.drawing_random = "正在随机挑选题目"
+
+-- 每个按键的作用，用于窗口按 `?` 时显示的按键列表
+M.key_open = "打开光标所在项"
+M.key_back = "返回菜单"
+M.key_quit = "退出 leetcode.nvim"
+M.key_update = "更新统计"
+M.key_open_link = "打开光标下的链接"
+M.key_close = "关闭"
+M.key_case_add = "添加测试用例"
+M.key_case_remove = "删除此测试用例"
+M.key_case_reset = "重置测试用例"
+M.key_case_edit = "在字段中输入"
+M.key_next_tab = "下一个标签"
+M.key_prev_tab = "上一个标签"
+M.key_use_testcase = "将此输入作为测试用例运行"
+M.key_full_output = "显示全部输出"
+M.key_go_to_case = "跳到失败的测试用例"
+M.key_sign_in_type = "输入 Cookie"
+M.key_sign_in_paste = "用剪贴板中的 Cookie 登录"
+M.key_sign_in_open = "在浏览器中打开 LeetCode 登录页"
+
+---@param n integer
+function M.key_case(n)
+	return ("测试用例 %d"):format(n)
+end
 
 return M

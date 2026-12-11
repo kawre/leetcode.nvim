@@ -17,7 +17,7 @@ local Cases = m.component(function(props)
 	for i = 1, total do
 		m.use_key(tostring(i), function()
 			active(i)
-		end)
+		end, { desc = i18n.key_case(i) })
 	end
 
 	local cases = Mochi.list(testcases):map(function(case, i)

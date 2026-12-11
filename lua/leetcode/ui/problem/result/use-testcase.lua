@@ -17,7 +17,7 @@ return m.component(function(props)
 	end
 
 	if key and key ~= "" then
-		m.use_key(key, use)
+		m.use_key(key, use, { desc = i18n.key_use_testcase })
 	end
 
 	return m.block({

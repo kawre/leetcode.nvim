@@ -13,7 +13,7 @@ return m.component(function(props)
 	local cmd = require("leetcode.cmd")
 	m.use_key("q", function()
 		Leet.menu.set_page("menu")
-	end, { nowait = true })
+	end, { nowait = true, desc = i18n.key_back })
 	Leet.menu.use_actions({ { title = i18n.back, lhs = "q" } })
 
 	local tile = math.floor((props.width - GAP) / 2)

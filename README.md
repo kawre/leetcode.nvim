@@ -537,8 +537,9 @@ plugins = {
 }
 ```
 
-The snow background adds falling snow and occasional reindeer. It respects
-`ui.animations` and requires a mochi.nvim version that provides `m.canvas`.
+The snow background adds falling snow that slowly piles into drifts along the
+bottom edge, and occasional reindeer. It respects `ui.animations` and requires
+a mochi.nvim version that provides `m.canvas`.
 Set `menu_background = false` to disable it. Setting it to
 `true` selects the default background, currently `"snow"`.
 

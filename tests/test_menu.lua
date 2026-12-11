@@ -136,6 +136,119 @@ T["signed out shows the sign in page"] = function()
 	eq(contains("paste your session cookie"), true)
 end
 
+T["sign in"] = new_set()
+
+--- Opens the sign-in page with LeetCode answering `set` by calling `answer`.
+local function open_signin()
+	open(false)
+	child.lua([[
+		sent = nil
+		package.loaded["leetcode.cache.cookie"].set = function(value, cb)
+			sent = value
+			answer = cb
+		end
+	]])
+end
+
+local function settle()
+	child.lua("vim.wait(50, function() return false end, 5); reactive.flush()")
+end
+
+T["sign in"]["walks through getting the cookie"] = function()
+	open_signin()
+	eq(contains("Sign in on LeetCode in your browser"), true)
+	eq(contains("DevTools › Network › any request › Headers › Cookie"), true)
+	eq(contains("o leetcode.com"), true)
+	eq(contains("csrftoken=…; LEETCODE_SESSION=…"), true)
+end
+
+T["sign in"]["the cookie is typed into the card, hidden, and its parts light as they come"] = function()
+	open_signin()
+	child.type_keys("i", "csrftoken=abc; LEETCODE_SESSION=xyz")
+	settle()
+	eq(contains("abc"), false)
+	eq(contains("•••"), true)
+	eq(hl_of("csrftoken", "LEETCODE_SESSION"), "leetcode_strong")
+	eq(hl_of("LEETCODE_SESSION", "csrftoken"), "leetcode_strong")
+end
+
+T["sign in"]["a cookie without a part is not sent, and the card says which"] = function()
+	open_signin()
+	child.type_keys("i", "csrftoken=abc", "<CR>")
+	settle()
+	eq(child.lua_get("sent"), vim.NIL)
+	eq(contains("The cookie has no LEETCODE_SESSION"), true)
+end
+
+T["sign in"]["a failed sign in says why in the card"] = function()
+	open_signin()
+	child.type_keys("i", "csrftoken=abc; LEETCODE_SESSION=xyz", "<CR>")
+	settle()
+	eq(child.lua_get("sent"), "csrftoken=abc; LEETCODE_SESSION=xyz")
+	eq(contains("Signing in"), true)
+	child.lua([[answer("Invalid or expired session"); reactive.flush()]])
+	settle()
+	eq(child.lua_get("menu.page()"), "signin")
+	eq(contains("Invalid or expired session"), true)
+end
+
+T["sign in"]["a good cookie opens the dashboard"] = function()
+	open_signin()
+	child.type_keys("i", "csrftoken=abc; LEETCODE_SESSION=xyz", "<CR>")
+	settle()
+	child.lua([[Leet.auth({ name = "tester" }); answer(nil); reactive.flush()]])
+	settle()
+	eq(child.lua_get("menu.page()"), "menu")
+end
+
+T["sign in"]["every key says what it does"] = function()
+	open_signin()
+	child.lua([[
+		descs = {}
+		for _, map in ipairs(vim.api.nvim_buf_get_keymap(menu.win.buf, "n")) do
+			descs[map.lhs] = map.desc
+		end
+	]])
+	eq(child.lua_get("descs.i"), "type the cookie")
+	eq(child.lua_get("descs.p"), "sign in with the cookie in the clipboard")
+	eq(child.lua_get("descs.o"), "open LeetCode's sign-in page in the browser")
+	eq(child.lua_get("descs.q"), "quit leetcode.nvim")
+end
+
+T["sign in"]["p signs in with the cookie in the clipboard"] = function()
+	open_signin()
+	-- The clipboard as the browser leaves it, without touching the real one.
+	child.lua([[
+		local getreg = vim.fn.getreg
+		vim.fn.getreg = function(reg, ...)
+			if reg == "+" then return " csrftoken=a; LEETCODE_SESSION=b\n" end
+			return getreg(reg, ...)
+		end
+	]])
+	child.type_keys("p")
+	settle()
+	eq(child.lua_get("sent"), "csrftoken=a; LEETCODE_SESSION=b")
+end
+
+T["the line below the tiles ends what does not fit in an ellipsis, and keeps its key"] = function()
+	child.o.columns = 80
+	open(true)
+	child.lua([[
+		require("leetcode.ui.menu.dashboard.focus").current({
+			id = "long",
+			title = "Maximum Number of Non-Overlapping Substrings With Equal Characters",
+			detail = "opens the problem you worked on last",
+		})
+		vim.wait(50, function() reactive.flush(); return false end, 5)
+		for _, line in ipairs(buffer_text(menu.win.buf)) do
+			if line:find("Maximum Number", 1, true) then echo = line end
+		end
+	]])
+	local line = child.lua_get("echo")
+	eq(line:find("…  <CR> open$") ~= nil, true)
+	eq(vim.api.nvim_strwidth(line) <= 80, true)
+end
+
 T["signed in shows the main page"] = function()
 	open(true)
 	eq(child.lua_get("menu.page()"), "menu")
@@ -721,6 +834,51 @@ T["statistics"]["replace the dashboard"] = function()
 	eq(contains("Statistics"), true)
 	eq(contains("Fundamental"), true)
 	eq(contains("progress and skills"), false)
+end
+
+T["statistics"]["solved stands by difficulty side by side, with its share"] = function()
+	open_stats()
+	child.lua([[
+		for _, line in ipairs(buffer_text(menu.win.buf)) do
+			if line:find("Easy", 1, true) and line:find("Hard", 1, true) then difficulties = line end
+		end
+	]])
+	local line = child.lua_get("difficulties")
+	eq(line:find("20/100  20%", 1, true) ~= nil, true)
+	eq(line:find("8/150  5%", 1, true) ~= nil, true)
+	eq(line:find("2/50  4%", 1, true) ~= nil, true)
+end
+
+T["statistics"]["solved stacks its difficulties in a narrow window"] = function()
+	child.o.columns = 80
+	open_stats()
+	eq(contains("20/100  20%"), true)
+	child.lua([[
+		for _, line in ipairs(buffer_text(menu.win.buf)) do
+			if line:find("Easy", 1, true) and line:find("Hard", 1, true) then together = true end
+		end
+	]])
+	eq(child.lua_get("together"), vim.NIL)
+end
+
+T["statistics"]["the heatmap says how its shades read"] = function()
+	open_stats()
+	eq(contains("less ■■■■■ more"), true)
+end
+
+T["statistics"]["leave room below the last card"] = function()
+	-- Shorter than the page, which then scrolls.
+	child.o.lines = 20
+	open_stats()
+	child.lua([[
+		local lines = buffer_text(menu.win.buf)
+		for i, line in ipairs(lines) do
+			if line:find("C++", 1, true) then cpp = i end
+		end
+		-- The card's own padding, then the room below it.
+		below = #lines - cpp
+	]])
+	eq(child.lua_get("below") >= 4, true)
 end
 
 T["statistics"]["show skills by level, most solved first"] = function()

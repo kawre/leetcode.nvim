@@ -142,6 +142,21 @@ local function Stat(value, label)
 	})
 end
 
+--- How the shades read, from a day without a submission to the busiest.
+local function Legend()
+	local cells = {}
+	for level = 0, 4 do
+		cells[#cells + 1] = m.inline("■", ("leetcode_heat_%d_x"):format(level))
+	end
+	return m.block({
+		margin_top = 1,
+		white_space = "nowrap",
+		m.inline(i18n.less .. " ", "leetcode_muted"),
+		m.inline(cells),
+		m.inline(" " .. i18n.more, "leetcode_muted"),
+	})
+end
+
 local Content = m.component(function(props)
 	local summary = props.summary
 
@@ -157,6 +172,7 @@ local Content = m.component(function(props)
 			Stat(summary.total, i18n.submissions),
 			Stat(summary.active, i18n.active_days),
 			Stat(summary.best, i18n.best_streak),
+			Legend(),
 		}),
 	})
 end)

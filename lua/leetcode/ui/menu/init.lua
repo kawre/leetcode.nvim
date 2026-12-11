@@ -90,9 +90,6 @@ local function sign_in()
 	end)
 end
 
---- Wide enough for the sign-in card, which keeps one width whatever the window.
-local LAUNCHER = 60
-
 --- The dashboard stands its cards and tiles side by side from here, at
 --- `DASHBOARD` wide, and stacks them below it.
 local DASHBOARD_WIDE = 96
@@ -127,6 +124,10 @@ local function dashboard_height()
 	return cards + 1 + tiles + 1 + 1 + 1 + 2 + math.max(recent, 1)
 end
 
+--- Rows left below a page, so that scrolling to its end does not leave its
+--- last card against the bottom edge of the window.
+local BOTTOM = 3
+
 --- Rows above the header, to put the dashboard and its header in the middle.
 ---@return integer
 local function top_margin()
@@ -158,7 +159,11 @@ local Gate = m.component(function()
 		direction = "column",
 		align = "center",
 		margin_top = 2,
-		m.block({ width = LAUNCHER, Nav({ width = LAUNCHER }) }),
+		-- As wide as the band above it, and the dashboard that comes after.
+		function()
+			local width = M.dashboard_width()
+			return m.block({ width = width, Nav({ width = width }) })
+		end,
 	})
 end)
 
@@ -170,7 +175,7 @@ local App = m.component(function()
 	local view = m.use_view()
 	m.use_key("<CR>", function()
 		view:press()
-	end)
+	end, { desc = i18n.key_open })
 
 	sign_in()
 
@@ -228,7 +233,8 @@ local App = m.component(function()
 	children[#children + 1] = m.show(gated, function()
 		return m.block({
 			margin_top = function()
-				return math.max(math.floor((M.height() - BAND - 8) / 2), 1)
+				-- The sign-in card is about 20 rows.
+				return math.max(math.floor((M.height() - BAND - 22) / 2), 1)
 			end,
 			band(),
 			Gate(),
@@ -238,6 +244,7 @@ local App = m.component(function()
 		-- change below them.
 		return m.block({
 			margin_top = top_margin,
+			margin_bottom = BOTTOM,
 			band(),
 			Header({
 				width = function()

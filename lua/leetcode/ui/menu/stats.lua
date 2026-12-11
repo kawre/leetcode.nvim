@@ -64,8 +64,8 @@ local function Presses()
 		end
 	end
 
-	m.use_key("u", update, { nowait = true })
-	m.use_key("q", back, { nowait = true })
+	m.use_key("u", update, { nowait = true, desc = i18n.key_update })
+	m.use_key("q", back, { nowait = true, desc = i18n.key_back })
 	Leet.menu.use_actions({
 		{ title = i18n.update, lhs = "u", content = progress },
 		{ title = i18n.back, lhs = "q" },
@@ -190,7 +190,7 @@ return m.component(function(props)
 		direction = "column",
 		align = "center",
 		spacing = 1,
-		solved.Solved({ width = width }),
+		solved.Solved({ width = width, columns = props.columns }),
 		props.columns and Heatmap({ width = width }),
 		Skills(width, props.columns),
 		Languages(width),
