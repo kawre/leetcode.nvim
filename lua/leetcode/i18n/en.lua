@@ -136,6 +136,13 @@ M.no_matches = "No problems match these filters"
 M.any = "Any"
 M.todo = "Todo"
 M.free = "Free"
+M.column_title = "Title"
+M.column_acceptance = "Acceptance"
+M.hint_open = "open"
+M.hint_search = "search"
+M.hint_random = "random"
+M.hint_filters = "filters"
+M.hint_close = "close"
 
 --- After the number shown, as "12 of 3000".
 ---@param total integer

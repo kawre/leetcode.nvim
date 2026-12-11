@@ -128,6 +128,13 @@ M.no_matches = "没有符合筛选条件的题目"
 M.any = "全部"
 M.todo = "未开始"
 M.free = "免费"
+M.column_title = "题目"
+M.column_acceptance = "通过率"
+M.hint_open = "打开"
+M.hint_search = "搜索"
+M.hint_random = "随机"
+M.hint_filters = "筛选"
+M.hint_close = "关闭"
 
 function M.of_total(total)
 	return (" / %d"):format(total)

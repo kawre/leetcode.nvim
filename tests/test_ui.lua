@@ -272,6 +272,16 @@ local function filters_have(text)
 	return child.lua_get(("contains(browser.filters.buf, %q)"):format(text))
 end
 
+--- What the screen shows: the search types into its own row, so while typing
+--- that row holds only the query, and the rest of the field is drawn over it.
+local function screen_has(text)
+	local lines = {}
+	for _, row in ipairs(child.get_screenshot().text) do
+		lines[#lines + 1] = table.concat(row)
+	end
+	return table.concat(lines, "\n"):find(text, 1, true) ~= nil
+end
+
 T["browser"]["lists problems beside the menu"] = function()
 	open_browser(5)
 	eq(list_has("Problem 3"), true)
@@ -319,8 +329,8 @@ T["browser"]["filters are reached with h and l"] = function()
 	child.lua([[
 		browser.focus_filters()
 		for i, line in ipairs(buffer_text(browser.filters.buf)) do
-			local col = line:find("All", 1, true)
-			if col then vim.api.nvim_win_set_cursor(0, { i, col - 2 }) end
+			local col = line:find("Easy", 1, true)
+			if col then vim.api.nvim_win_set_cursor(0, { i, col - 1 }) end
 		end
 		browser.filters_view.cursor = nil
 		browser.filters_view:snap_cursor()
@@ -332,13 +342,13 @@ T["browser"]["filters are reached with h and l"] = function()
 		)
 	end
 
-	eq(under_cursor(), "All")
-	child.type_keys("l")
 	eq(under_cursor(), "Easy")
 	child.type_keys("l")
 	eq(under_cursor(), "Medium")
+	child.type_keys("l")
+	eq(under_cursor(), "Hard")
 	child.type_keys("h")
-	eq(under_cursor(), "Easy")
+	eq(under_cursor(), "Medium")
 	eq(filters_have("i to search"), true)
 end
 
@@ -367,7 +377,7 @@ T["browser"]["search filters as you type"] = function()
 	open_browser(30)
 	child.type_keys("/", "2", "5")
 	child.lua("vim.wait(20, function() reactive.flush(); return false end, 5)")
-	eq(filters_have("1 of 30"), true)
+	eq(screen_has("1 of 30"), true)
 	child.type_keys("<Esc>")
 	eq(child.lua_get("vim.api.nvim_get_current_win() == browser.list.win"), true)
 end
@@ -467,11 +477,37 @@ T["browser"]["escape leaves the search for the list"] = function()
 	eq(child.fn.mode(), "n")
 end
 
-T["browser"]["all and any need no key"] = function()
-	open_browser(5)
-	eq(filters_have("All a"), false)
-	eq(filters_have("Any A"), false)
-	eq(filters_have("Easy e"), true)
+T["browser"]["a filter turns off again, with no all to press"] = function()
+	open_browser(9)
+	eq(filters_have("All"), false)
+	eq(filters_have("Any"), false)
+	child.type_keys("e")
+	child.lua("reactive.flush()")
+	eq(filters_have("3 of 9"), true)
+	child.type_keys("e")
+	child.lua("reactive.flush()")
+	eq(filters_have("i to search"), true)
+end
+
+T["browser"]["difficulties are tiles with what is solved"] = function()
+	open_browser(9)
+	-- Problems 2, 5 and 8 are hard, and 2 and 8 of them solved.
+	eq(filters_have("2/3"), true)
+	eq(filters_have("67%"), true)
+end
+
+T["browser"]["statuses count what the other filters leave"] = function()
+	open_browser(9)
+	eq(filters_have("Solved 4"), true)
+	-- Of the easy ones, 3, 6 and 9, only 6 is solved.
+	child.type_keys("e")
+	child.lua("reactive.flush()")
+	eq(filters_have("Solved 1"), true)
+end
+
+T["browser"]["keys are listed along the bottom"] = function()
+	open_browser(3)
+	eq(child.lua_get("contains(browser.footer.buf, 'random')"), true)
 end
 
 T["browser"]["the field looks different while typing"] = function()
@@ -537,7 +573,7 @@ T["browser"]["typing lights up the field and shows the count"] = function()
 	open_browser(9)
 	child.type_keys("i", "1")
 	child.lua("vim.wait(20, function() reactive.flush(); return false end, 5)")
-	eq(filters_have("1 of 9"), true)
+	eq(screen_has("1 of 9"), true)
 	child.lua([[
 		Mochi.animate.tick(500)
 		local name = browser_state_style()

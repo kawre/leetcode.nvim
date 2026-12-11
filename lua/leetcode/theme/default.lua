@@ -177,6 +177,27 @@ M.get = function()
 		-- buttons
 		tab = { fg = muted, bg = surface },
 		tab_active = { fg = bg, bg = accent, bold = true },
+		-- The filters of the problems. Text until one is on, which is then a
+		-- chip tinted by its own color: the accent, or its difficulty's.
+		chip = { fg = muted },
+		chip_hover = { fg = fg, bg = raised },
+		chip_key_hover = { fg = mix(bg, accent, light and 1 or 0.75), bg = raised },
+		chip_active = { fg = mix(fg, accent, 0.4), bg = mix(bg, accent, 0.18), bold = true },
+		chip_easy_active = {
+			fg = difficulty.easy,
+			bg = mix(bg, difficulty.easy, 0.16),
+			bold = true,
+		},
+		chip_medium_active = {
+			fg = difficulty.medium,
+			bg = mix(bg, difficulty.medium, 0.16),
+			bold = true,
+		},
+		chip_hard_active = {
+			fg = difficulty.hard,
+			bg = mix(bg, difficulty.hard, 0.16),
+			bold = true,
+		},
 		-- The console. Its tabs are text on the band of the header, the one shown
 		-- a chip warmed by the accent with its icon in it, and its cases quiet
 		-- chips below them, so the accent marks only where you are.
@@ -206,6 +227,9 @@ M.get = function()
 		groups["pill_" .. name] = { fg = color, bg = mix(bg, color, 0.18) }
 		groups["pill_" .. name .. "_cap"] = { fg = mix(bg, color, 0.18) }
 		groups["bar_" .. name] = { fg = color, bg = track }
+		groups[name .. "_bold"] = { fg = color, bold = true }
+		-- A difficulty's tile among the filters while it is on.
+		groups["tile_" .. name] = { bg = mix(bg, color, 0.14) }
 	end
 
 	-- An input is a solid block, and lighter while it has the cursor.
