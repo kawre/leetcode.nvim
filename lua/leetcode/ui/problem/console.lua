@@ -89,20 +89,20 @@ local Testcases = m.component(function(props)
 	for i = 1, 9 do
 		m.use_key(tostring(i), function()
 			testcase:select(i)
-		end)
+		end, { desc = i18n.key_case(i) })
 	end
 	m.use_key("a", function()
 		testcase:add()
-	end)
+	end, { desc = i18n.key_case_add })
 	m.use_key("d", function()
 		testcase:remove()
-	end)
+	end, { desc = i18n.key_case_remove })
 	m.use_key("r", function()
 		testcase:reset()
-	end)
+	end, { desc = i18n.key_case_reset })
 	m.use_key("i", function()
 		testcase:edit(m.untrack(hovered))
-	end)
+	end, { desc = i18n.key_case_edit })
 
 	local fields = {}
 	for i, name in ipairs(testcase:names()) do
@@ -207,14 +207,14 @@ return m.component(function(props)
 	for _, lhs in ipairs(type(confirm) == "table" and confirm or { confirm }) do
 		m.use_key(lhs, function()
 			view:press()
-		end)
+		end, { desc = i18n.key_open })
 	end
 	m.use_key("<Tab>", function()
 		switch(1)
-	end)
+	end, { desc = i18n.key_next_tab })
 	m.use_key("<S-Tab>", function()
 		switch(-1)
-	end)
+	end, { desc = i18n.key_prev_tab })
 
 	local tabs = {}
 	for _, tab in ipairs(TABS) do

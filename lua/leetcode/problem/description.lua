@@ -132,12 +132,12 @@ function M:bind_keys()
 	for _, lhs in ipairs(vim.iter({ config.user.keys.confirm }):flatten():totable()) do
 		self.win:map("n", lhs, function()
 			self.view:press()
-		end)
+		end, { desc = i18n.key_open })
 	end
 
 	self.win:map("n", "gx", function()
 		self:open_link()
-	end)
+	end, { desc = i18n.key_open_link })
 end
 
 --- Opens the link under the cursor, or a url written out there, such as that

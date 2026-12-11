@@ -81,7 +81,7 @@ return m.component(function(props)
 	local function back()
 		Leet.menu.set_page("menu")
 	end
-	m.use_key("q", back, { nowait = true })
+	m.use_key("q", back, { nowait = true, desc = i18n.key_back })
 	Leet.menu.use_actions({ { title = i18n.back, lhs = "q" } })
 
 	-- The page moving in is the entrance, so the rows do not make one of their own.

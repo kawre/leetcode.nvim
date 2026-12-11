@@ -131,7 +131,7 @@ local GAP = 2
 return m.component(function(props)
 	m.use_key("q", function()
 		require("leetcode").stop()
-	end, { nowait = true })
+	end, { nowait = true, desc = i18n.key_quit })
 	Leet.menu.use_actions({ { title = i18n.quit, lhs = "q" } })
 
 	-- Widths that divide evenly, so every gap is the same and every row ends on

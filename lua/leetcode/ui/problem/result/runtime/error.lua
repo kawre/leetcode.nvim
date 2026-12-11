@@ -17,7 +17,7 @@ local InvalidCase = m.component(function(props)
 			console.win:focus()
 		end
 	end
-	m.use_key("e", go)
+	m.use_key("e", go, { desc = i18n.key_go_to_case })
 
 	return m.block({
 		m.block({ i18n.invalid_case(props.index), style = "leetcode_muted" }),
