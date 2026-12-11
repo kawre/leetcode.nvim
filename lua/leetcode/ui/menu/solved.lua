@@ -46,7 +46,9 @@ function M.stat_of(difficulty)
 	return stat
 end
 
-local function Row(difficulty, index, bar_width)
+--- A difficulty: its name and count on one line, and a bar of how much of it
+--- is solved below, `width` wide.
+local function Difficulty(difficulty, index, width)
 	local delay = 150 + index * 120
 	local stat = m.memo(function()
 		return M.stat_of(difficulty)
@@ -54,40 +56,47 @@ local function Row(difficulty, index, bar_width)
 	local solved = kit.counter(function()
 		return stat().solved
 	end, { delay = delay, instant = Leet.menu.settled() })
+	local function share()
+		local current = stat()
+		return current.total > 0 and current.solved / current.total or 0
+	end
 
-	return m.flex({
-		justify = "between",
-		white_space = "nowrap",
-		m.inline({
-			width = 8,
+	return m.block({
+		width = width,
+		m.flex({
+			justify = "between",
+			white_space = "nowrap",
 			m.inline(i18n.difficulty(difficulty), "leetcode_" .. difficulty:lower()),
+			m.inline({
+				m.inline(function()
+					return tostring(math.floor(solved() + 0.5))
+				end, "leetcode_strong"),
+				m.inline(function()
+					return "/" .. stat().total
+				end, "leetcode_muted"),
+				m.inline(function()
+					return ("  %d%%"):format(math.floor(share() * 100 + 0.5))
+				end, "leetcode_muted"),
+			}),
 		}),
 		kit.Bar({
-			width = bar_width,
+			width = width,
 			delay = delay,
 			instant = Leet.menu.settled(),
 			style = "leetcode_bar_" .. difficulty:lower(),
-			value = function()
-				local current = stat()
-				return current.total > 0 and current.solved / current.total or 0
-			end,
-		}),
-		m.inline({
-			margin_left = 2,
-			width = 8,
-			m.inline(function()
-				return tostring(math.floor(solved() + 0.5))
-			end, "leetcode_strong"),
-			m.inline(function()
-				return "/" .. stat().total
-			end, "leetcode_muted"),
+			value = share,
 		}),
 	})
 end
 
+--- The room between the difficulties when they stand side by side.
+local GAP = 4
+
+---@param props { width: integer, columns?: boolean, grow?: number }
 M.Solved = m.component(function(props)
-	-- The card, the label and the count take the rest.
-	local bar_width = math.max((props.width or 0) - 4 - 8 - 10, BAR_WIDTH)
+	-- The room inside the card's padding.
+	local inner = math.max((props.width or 0) - 4, BAR_WIDTH)
+	local each = props.columns and math.floor((inner - 2 * GAP) / 3) or inner
 	if not data() then
 		M.fetch()
 	end
@@ -113,11 +122,12 @@ M.Solved = m.component(function(props)
 			}),
 		}),
 		m.flex({
-			direction = "column",
-			spacing = 1,
-			Row("Easy", 1, bar_width),
-			Row("Medium", 2, bar_width),
-			Row("Hard", 3, bar_width),
+			direction = props.columns and "row" or "column",
+			justify = "between",
+			spacing = props.columns and GAP or 1,
+			Difficulty("Easy", 1, each),
+			Difficulty("Medium", 2, each),
+			Difficulty("Hard", 3, each),
 		}),
 	})
 end)

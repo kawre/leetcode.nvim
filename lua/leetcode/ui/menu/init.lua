@@ -124,6 +124,10 @@ local function dashboard_height()
 	return cards + 1 + tiles + 1 + 1 + 1 + 2 + math.max(recent, 1)
 end
 
+--- Rows left below a page, so that scrolling to its end does not leave its
+--- last card against the bottom edge of the window.
+local BOTTOM = 3
+
 --- Rows above the header, to put the dashboard and its header in the middle.
 ---@return integer
 local function top_margin()
@@ -240,6 +244,7 @@ local App = m.component(function()
 		-- change below them.
 		return m.block({
 			margin_top = top_margin,
+			margin_bottom = BOTTOM,
 			band(),
 			Header({
 				width = function()

@@ -51,6 +51,8 @@ M.get = function()
 
 	local surface = mix(bg, fg, 0.06)
 	local raised = mix(bg, fg, 0.13)
+	-- The empty part of a bar, which shows on a card whether it is lit or not.
+	local track = mix(bg, fg, 0.2)
 	local muted = mix(bg, fg, 0.5)
 	local light = vim.o.background == "light"
 
@@ -149,7 +151,7 @@ M.get = function()
 		accent = { fg = accent },
 		strong = { fg = fg, bold = true },
 		key = { fg = mix(bg, accent, light and 1 or 0.75) },
-		track = { bg = raised },
+		track = { bg = track },
 		divider = { fg = raised },
 		flame = { fg = accent },
 		flame_off = { fg = muted },
@@ -168,7 +170,7 @@ M.get = function()
 		-- out from the band, empty as it is when nothing passed.
 		header_bar_track = { bg = mix(header, fg, 0.14) },
 		header_bar_error = { fg = err, bg = mix(header, fg, 0.14) },
-		bar_accent = { fg = accent, bg = raised },
+		bar_accent = { fg = accent, bg = track },
 		diff_add = { fg = ok, bg = mix(bg, ok, 0.25), bold = true },
 		diff_delete = { fg = err, bg = mix(bg, err, 0.25), bold = true },
 
@@ -203,7 +205,7 @@ M.get = function()
 	for name, color in pairs(difficulty) do
 		groups["pill_" .. name] = { fg = color, bg = mix(bg, color, 0.18) }
 		groups["pill_" .. name .. "_cap"] = { fg = mix(bg, color, 0.18) }
-		groups["bar_" .. name] = { fg = color, bg = raised }
+		groups["bar_" .. name] = { fg = color, bg = track }
 	end
 
 	-- An input is a solid block, and lighter while it has the cursor.
@@ -221,9 +223,9 @@ M.get = function()
 	-- Heatmap cells are half blocks, so each pair of days is a group. Level 0 is a
 	-- day without activity. A day that is not there has no color at all, so the
 	-- card shows through whatever its color, such as while it is lifted.
-	local heat = { [0] = raised }
+	local heat = { [0] = track }
 	for level = 1, 4 do
-		heat[level] = mix(raised, ok, level / 4)
+		heat[level] = mix(track, ok, level / 4)
 	end
 	for top = 0, 4 do
 		groups[("heat_%d_x"):format(top)] = { fg = heat[top] }
