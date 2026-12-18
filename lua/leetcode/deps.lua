@@ -3,7 +3,7 @@
 local M = {}
 
 --- The mochi.nvim API range used by leetcode.nvim.
-M.mochi = ">=0.10.0"
+M.mochi = ">=0.14.0"
 
 --- How to get mochi.nvim, for every way of installing it.
 local INSTALL = table.concat({

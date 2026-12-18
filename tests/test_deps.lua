@@ -46,16 +46,16 @@ end
 
 T["reports an older mochi.nvim release"] = function()
 	child.lua([[require("mochi.config").version = "0.6.0"]])
-	eq(check(), "leetcode.nvim requires mochi.nvim >=0.10.0 (installed: 0.6.0).")
+	eq(check(), "leetcode.nvim requires mochi.nvim >=0.14.0 (installed: 0.6.0).")
 end
 
 T["reports 0.9.0, the last release before the rename"] = function()
 	child.lua([[require("mochi.config").version = "0.9.0"]])
-	eq(check(), "leetcode.nvim requires mochi.nvim >=0.10.0 (installed: 0.9.0).")
+	eq(check(), "leetcode.nvim requires mochi.nvim >=0.14.0 (installed: 0.9.0).")
 end
 
-T["accepts later patch releases in the mochi.nvim 0.10 series"] = function()
-	child.lua([[require("mochi.config").version = "0.10.1"]])
+T["accepts later patch releases in the mochi.nvim 0.14 series"] = function()
+	child.lua([[require("mochi.config").version = "0.14.1"]])
 	eq(check(), vim.NIL)
 end
 
