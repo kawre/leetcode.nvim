@@ -2,7 +2,7 @@
 
 NVIM_TEST = nvim --headless --noplugin -u tests/init.lua
 # mochi.nvim's release ships a prebuilt engine.
-MOCHI_VERSION ?= v0.10.0
+MOCHI_VERSION ?= v0.14.0
 MOCHI = deps/mochi.nvim
 ROCKS = .tests/rocks
 # How many test files run at once
