@@ -1,7 +1,7 @@
 local log = require("leetcode.logger")
 local config = require("leetcode.config")
 
-local provider_order = { "snacks-picker", "fzf-lua", "telescope", "mini-picker" }
+local provider_order = { "snacks-picker", "fzf-lua", "telescope", "mini-picker", "fff-picker" }
 local providers = {
     ["fzf-lua"] = {
         name = "fzf",
@@ -32,6 +32,15 @@ local providers = {
             end)
         end,
     },
+    ["fff-picker"] = {
+        name = "fff",
+        is_available = function()
+            return pcall(function()
+                -- fff.nvim must expose the generic pick API
+                return assert(require("fff").pick)
+            end)
+        end,
+    },
 }
 
 local available_pickers = table.concat(
@@ -41,7 +50,7 @@ local available_pickers = table.concat(
     ", "
 )
 
----@return "fzf" | "telescope" | "snacks" | "mini"
+---@return "fzf" | "telescope" | "snacks" | "mini" | "fff"
 local function resolve_provider()
     ---@type string
     local provider = config.user.picker.provider

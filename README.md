@@ -289,6 +289,7 @@ Supported picker providers are:
 - [`fzf-lua`][fzf-lua]
 - [`telescope`][telescope.nvim]
 - [`mini-picker`][mini-picker]
+- [`fff-picker`][fff.nvim]
 
 If `provider` is `nil`, [leetcode.nvim] will try to resolve the first
 available one in the order above.
@@ -545,3 +546,4 @@ You can then exit [leetcode.nvim] using `:Leet exit` command
 [tree-sitter-html]: https://github.com/tree-sitter/tree-sitter-html
 [plenary.nvim]: https://github.com/nvim-lua/plenary.nvim
 [mini-picker]: https://github.com/nvim-mini/mini.pick
+[fff.nvim]: https://github.com/dmtrKovalenko/fff.nvim

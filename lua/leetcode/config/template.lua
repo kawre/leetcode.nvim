@@ -38,7 +38,7 @@
 
 ---@alias lc.storage table<"cache"|"home", string>
 
----@alias lc.picker { provider?: "fzf-lua" | "telescope" | "snacks-picker" }
+---@alias lc.picker { provider?: "fzf-lua" | "telescope" | "snacks-picker" | "mini-picker" | "fff-picker" }
 
 ---@class lc.UserConfig
 local M = {
