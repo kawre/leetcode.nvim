@@ -29,8 +29,28 @@ local M = {
 	dashboards = 0,
 	win = Mochi.window({
 		position = "current",
-		hijack = true,
 		show = false,
+		bo = {
+			buftype = "nofile",
+			buflisted = false,
+			swapfile = false,
+			filetype = config.name,
+		},
+		on_buf = function(win)
+			local old_name = vim.api.nvim_buf_get_name(win.buf)
+			if old_name ~= "" then
+				vim.api.nvim_buf_set_name(win.buf, "")
+				for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+					if
+						buf ~= win.buf
+						and vim.api.nvim_buf_get_name(buf) == old_name
+						and not vim.api.nvim_buf_is_loaded(buf)
+					then
+						pcall(vim.api.nvim_buf_delete, buf, { force = true })
+					end
+				end
+			end
+		end,
 	}),
 }
 

@@ -2155,6 +2155,33 @@ T["problem"]["unmounts"] = function()
 	]])
 	eq(child.lua_get("#Leet.active_problems"), 0)
 	eq(child.lua_get("problem:valid()"), false)
+	eq(child.lua_get("problem:tabpage()"), vim.NIL)
+end
+
+T["problem"]["closing the editor window unmounts and leaves other problems usable"] = function()
+	run([[
+		first = open_problem()
+		local second_cached = { status = "todo", link = "https://leetcode.com/problems/3sum/", title_slug = "3sum" }
+		local second_problem = vim.tbl_deep_extend("force", fixture.problem, {
+			id = "15", frontend_id = "15", title = "3Sum", title_slug = "3sum",
+		})
+		second = Leet.problem(second_cached, second_problem)
+		reactive.flush()
+
+		vim.api.nvim_win_close(first.win, true)
+		vim.wait(100, function()
+			reactive.flush()
+			return first.unmounted == true
+		end, 5)
+		vim.api.nvim_set_current_tabpage(second:tabpage())
+	]])
+	eq(child.lua_get("#Leet.active_problems"), 1)
+	eq(child.lua_get("Leet.util.curr_question() == second"), true)
+	eq(child.lua_get("Leet.util.detect_duplicate_question('two-sum', 'python3')"), vim.NIL)
+	eq(
+		child.lua_get("Leet.util.detect_duplicate_question('3sum', 'python3') == second:tabpage()"),
+		true
+	)
 end
 
 return T

@@ -11,6 +11,8 @@ local Console = require("leetcode.problem.console")
 ---@overload fun(problem: leet.cache.problem): leet.problem
 local M = Mochi.object()
 
+local augroup = vim.api.nvim_create_augroup("leetcode_problems", { clear = true })
+
 ---@param cached leet.cache.problem
 ---@param problem leet.cache.problem
 function M:new(cached, problem)
@@ -23,15 +25,48 @@ function M:new(cached, problem)
 
 	self.description = Description(self)
 	self.console = Console(self)
+	self:autocmds()
+end
+
+function M:autocmds()
+	self.win_closed_autocmd = vim.api.nvim_create_autocmd("WinClosed", {
+		group = augroup,
+		pattern = tostring(self.win),
+		once = true,
+		callback = function()
+			self.win_closed_autocmd = nil
+			if vim.v.dying ~= 0 then
+				return
+			end
+
+			Leet.active_problems = vim.tbl_filter(function(problem)
+				return problem ~= self
+			end, Leet.active_problems)
+
+			vim.schedule(function()
+				self:unmount()
+			end)
+		end,
+	})
 end
 
 --- Closes the problem and everything that belongs to it.
 function M:unmount()
-	if vim.v.dying ~= 0 then
+	if vim.v.dying ~= 0 or self.unmounted then
 		return
 	end
+	self.unmounted = true
 
-	self.console:close()
+	if self.win_closed_autocmd then
+		pcall(vim.api.nvim_del_autocmd, self.win_closed_autocmd)
+		self.win_closed_autocmd = nil
+	end
+
+	Leet.active_problems = vim.tbl_filter(function(problem)
+		return problem ~= self
+	end, Leet.active_problems)
+
+	self.console:unmount()
 	self.description:unmount()
 
 	if self.win and vim.api.nvim_win_is_valid(self.win) then
@@ -40,10 +75,6 @@ function M:unmount()
 	if self.buf and vim.api.nvim_buf_is_valid(self.buf) then
 		vim.api.nvim_buf_delete(self.buf, { force = true, unload = false })
 	end
-
-	Leet.active_problems = vim.tbl_filter(function(problem)
-		return problem ~= self
-	end, Leet.active_problems)
 end
 
 --- Swaps the editor to the same problem in another language.
@@ -83,8 +114,11 @@ function M:editor_reset()
 	self:editor_set_lines(0, -1, self:snippet() or "")
 end
 
+---@return integer?
 function M:tabpage()
-	return vim.api.nvim_win_get_tabpage(self.win)
+	if self.win and vim.api.nvim_win_is_valid(self.win) then
+		return vim.api.nvim_win_get_tabpage(self.win)
+	end
 end
 
 function M:valid()
