@@ -1040,4 +1040,19 @@ T["titles follow the page"] = function()
 	eq(contains("Sign out"), true)
 end
 
+T["hijacking a named arg buffer makes it a scratch buffer that :wa will not write"] = function()
+	child.lua([[
+		arg_path = vim.fn.tempname() .. "/leetcode.nvim"
+		vim.fn.mkdir(vim.fs.dirname(arg_path), "p")
+		vim.cmd("edit " .. vim.fn.fnameescape(arg_path))
+	]])
+	open(true)
+	child.lua([[vim.cmd("wa")]])
+	eq(child.lua_get("vim.bo[menu.win.buf].buftype"), "nofile")
+	eq(child.lua_get("vim.bo[menu.win.buf].buflisted"), false)
+	eq(child.lua_get("vim.bo[menu.win.buf].modified"), false)
+	eq(child.lua_get("vim.api.nvim_buf_get_name(menu.win.buf)"), "")
+	eq(child.lua_get("vim.uv.fs_stat(arg_path) ~= nil"), false)
+end
+
 return T
