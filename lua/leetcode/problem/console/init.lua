@@ -95,6 +95,11 @@ function M:close()
 	end
 end
 
+function M:unmount()
+	self.view:destroy()
+	self:close()
+end
+
 function M:snapshot(id, data)
 	self.testcase:snapshot(id, data)
 end
